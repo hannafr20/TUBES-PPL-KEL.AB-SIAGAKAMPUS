@@ -8,6 +8,7 @@ use App\Http\Controllers\UserManagementController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\EmergencyContactController;
 use App\Http\Controllers\ProfilController;
+use App\Http\Controllers\ParkingController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -58,4 +59,7 @@ Route::middleware('auth')->prefix('profil')->name('profil.')->group(function () 
     Route::put('/kontak-darurat/{contact}', [EmergencyContactController::class, 'update'])->name('contacts.update');
     Route::delete('/kontak-darurat/{contact}', [EmergencyContactController::class, 'destroy'])->name('contacts.destroy');
 });
+
+// PBI 9: Status Zona Parkir (semua pengguna yang login)
+Route::middleware('auth')->get('/parkir', [ParkingController::class, 'index'])->name('parking.index');
 require __DIR__.'/auth.php';

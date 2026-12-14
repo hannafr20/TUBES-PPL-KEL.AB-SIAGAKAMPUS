@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\UpdateUserRequest;
 use App\Models\User;
+use App\Services\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -37,7 +38,15 @@ class UserManagementController extends Controller
             return back()->with('error', 'Kamu tidak bisa mengubah role akunmu sendiri.');
         }
 
+        $oldRole = $user->getRoleNames()->implode(', ') ?: '(tanpa role)';
+
         $user->syncRoles($request->validated('role'));
+
+        // PBI-10: catat perubahan role (sebelum dan sesudah)
+        AuditLogger::log(
+            'user.role_changed',
+            "Role {$user->name} ({$user->email}) diubah dari '{$oldRole}' menjadi '{$request->validated('role')}'"
+        );
 
         return back()->with('success', "Role {$user->name} diubah menjadi {$request->validated('role')}.");
     }

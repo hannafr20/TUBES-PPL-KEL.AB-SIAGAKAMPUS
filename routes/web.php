@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\EducationController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\ProfileController;
@@ -36,6 +37,9 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/reports/{report}', [ReportManagementController::class, 'show'])->name('reports.show');
     Route::patch('/reports/{report}/status', [ReportManagementController::class, 'updateStatus'])->name('reports.status');
     Route::delete('/reports/{report}', [ReportManagementController::class, 'destroy'])->name('reports.destroy');
+
+    // PBI 10 (TPA-28): Audit Log (read-only)
+    Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit.index');
 });
 
 // PBI 4: Interface Lapor Banjir (User/Mahasiswa, Dosen, Admin)

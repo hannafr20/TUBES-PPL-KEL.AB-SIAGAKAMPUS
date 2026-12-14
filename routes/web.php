@@ -9,6 +9,8 @@ use App\Http\Controllers\UserManagementController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\EmergencyContactController;
 use App\Http\Controllers\ProfilController;
+use App\Http\Controllers\ParkingController;
+use App\Http\Controllers\ParkingManagementController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -64,5 +66,17 @@ Route::middleware('auth')->prefix('profil')->name('profil.')->group(function () 
     Route::post('/kontak-darurat', [EmergencyContactController::class, 'store'])->name('contacts.store');
     Route::put('/kontak-darurat/{contact}', [EmergencyContactController::class, 'update'])->name('contacts.update');
     Route::delete('/kontak-darurat/{contact}', [EmergencyContactController::class, 'destroy'])->name('contacts.destroy');
+});
+
+// PBI 9: Status Zona Parkir (semua pengguna yang login)
+Route::middleware('auth')->get('/parkir', [ParkingController::class, 'index'])->name('parking.index');
+// PBI 9: Kontrol Zona Parkir (khusus admin)
+Route::middleware(['auth', 'role:admin'])->prefix('admin/parkir')->name('admin.parking.')->group(function () {
+    Route::get('/', [ParkingManagementController::class, 'index'])->name('index');
+    Route::post('/', [ParkingManagementController::class, 'store'])->name('store');
+    Route::get('/{zone}/edit', [ParkingManagementController::class, 'edit'])->name('edit');
+    Route::put('/{zone}', [ParkingManagementController::class, 'update'])->name('update');
+    Route::patch('/{zone}/toggle', [ParkingManagementController::class, 'toggle'])->name('toggle');
+    Route::delete('/{zone}', [ParkingManagementController::class, 'destroy'])->name('destroy');
 });
 require __DIR__.'/auth.php';

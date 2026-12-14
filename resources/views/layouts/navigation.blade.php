@@ -23,6 +23,9 @@
                         <x-nav-link :href="route('admin.reports.index')" :active="request()->routeIs('admin.reports.*')">
                             {{ __('Laporan Banjir') }}
                         </x-nav-link>
+                        <x-nav-link :href="route('admin.audit.index')" :active="request()->routeIs('admin.audit.*')">
+                            {{ __('Audit Log') }}
+                        </x-nav-link>
                     @endrole
                 </div>
             </div>
@@ -89,6 +92,9 @@
                 </x-responsive-nav-link>
                 <x-responsive-nav-link :href="route('admin.reports.index')" :active="request()->routeIs('admin.reports.*')">
                     {{ __('Laporan Banjir') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('admin.audit.index')" :active="request()->routeIs('admin.audit.*')">
+                    {{ __('Audit Log') }}
                 </x-responsive-nav-link>
             @endrole
         </div>

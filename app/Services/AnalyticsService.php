@@ -123,6 +123,46 @@ class AnalyticsService
 
         return $rows;
     }
+        /**
+     * Sebaran tingkat ketinggian air (memakai ambang yang sama dengan Report::waterLevel()).
+     *
+     * @return array<int, array{label: string, count: int, percent: float}>
+     */
+    public function waterLevels(): array
+    {
+        $order = ['Rendah', 'Sedang', 'Tinggi', 'Bahaya'];
+        $total = $this->reports()->count();
+
+        $counts = $this->reports()
+            ->groupBy(fn (Report $r) => $r->waterLevel()['label'])
+            ->map->count();
+
+        return array_map(fn (string $label) => [
+            'label' => $label,
+            'count' => (int) ($counts[$label] ?? 0),
+            'percent' => $this->percent($counts[$label] ?? 0, $total),
+        ], $order);
+    }
+
+    /**
+     * Lokasi yang paling sering dilaporkan.
+     *
+     * @return array<int, array{label: string, count: int, max_depth: int}>
+     */
+    public function topLocations(int $limit = 5): array
+    {
+        return $this->reports()
+            ->groupBy(fn (Report $r) => mb_strtolower(trim($r->lokasi)))
+            ->map(fn (Collection $group) => [
+                'label' => trim($group->first()->lokasi),
+                'count' => $group->count(),
+                'max_depth' => (int) $group->max('water_depth_cm'),
+            ])
+            ->sortByDesc('count')
+            ->take($limit)
+            ->values()
+            ->all();
+    }
 
     private function percent(int|float $part, int $whole): float
     {

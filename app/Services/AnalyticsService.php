@@ -163,6 +163,29 @@ class AnalyticsService
             ->values()
             ->all();
     }
+        /**
+     * Ringkasan zona parkir (PBI-09). Tidak bergantung pada periode.
+     *
+     * @return array{zones: int, capacity: int, occupied: int, occupancy: float, flooded: int, closed: int, safe_available: int}
+     */
+    public function parking(): array
+    {
+        $zones = ParkingZone::all();
+        $capacity = (int) $zones->sum('capacity');
+        $occupied = (int) $zones->sum('occupied');
+
+        return [
+            'zones' => $zones->count(),
+            'capacity' => $capacity,
+            'occupied' => $occupied,
+            'occupancy' => $this->percent($occupied, $capacity),
+            'flooded' => $zones->where('status_condition', 'tergenang')->count(),
+            'closed' => $zones->where('is_open', false)->count(),
+            'safe_available' => (int) $zones
+                ->filter(fn (ParkingZone $z) => $z->is_open && $z->status_condition !== 'tergenang')
+                ->sum(fn (ParkingZone $z) => $z->available),
+        ];
+    }
 
     private function percent(int|float $part, int $whole): float
     {

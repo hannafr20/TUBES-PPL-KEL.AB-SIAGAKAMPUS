@@ -75,7 +75,8 @@ class AnalyticsService
             'avg_response_hours' => $avgSeconds === null ? null : round($avgSeconds / 3600, 1),
         ];
     }
-        /**
+
+    /**
      * Jumlah laporan per hari selama periode (hari tanpa laporan tetap muncul dengan 0).
      *
      * @return array<int, array{date: string, label: string, count: int}>
@@ -123,7 +124,8 @@ class AnalyticsService
 
         return $rows;
     }
-        /**
+
+    /**
      * Sebaran tingkat ketinggian air (memakai ambang yang sama dengan Report::waterLevel()).
      *
      * @return array<int, array{label: string, count: int, percent: float}>
@@ -163,7 +165,8 @@ class AnalyticsService
             ->values()
             ->all();
     }
-        /**
+
+    /**
      * Ringkasan zona parkir (PBI-09). Tidak bergantung pada periode.
      *
      * @return array{zones: int, capacity: int, occupied: int, occupancy: float, flooded: int, closed: int, safe_available: int}

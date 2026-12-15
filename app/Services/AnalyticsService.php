@@ -75,6 +75,54 @@ class AnalyticsService
             'avg_response_hours' => $avgSeconds === null ? null : round($avgSeconds / 3600, 1),
         ];
     }
+        /**
+     * Jumlah laporan per hari selama periode (hari tanpa laporan tetap muncul dengan 0).
+     *
+     * @return array<int, array{date: string, label: string, count: int}>
+     */
+    public function dailyTrend(): array
+    {
+        $counts = $this->reports()
+            ->groupBy(fn (Report $r) => $r->created_at->format('Y-m-d'))
+            ->map->count();
+
+        $days = [];
+
+        for ($i = 0; $i < $this->days; $i++) {
+            $date = $this->from()->addDays($i);
+            $key = $date->format('Y-m-d');
+
+            $days[] = [
+                'date' => $key,
+                'label' => $date->format('d M'),
+                'count' => (int) ($counts[$key] ?? 0),
+            ];
+        }
+
+        return $days;
+    }
+
+    /**
+     * @return array<int, array{key: string, label: string, count: int, percent: float}>
+     */
+    public function statusDistribution(): array
+    {
+        $summary = $this->summary();
+        $rows = [];
+
+        foreach (Report::STATUSES as $key => $meta) {
+            $count = $summary['by_status'][$key] ?? 0;
+
+            $rows[] = [
+                'key' => $key,
+                'label' => $meta['label'],
+                'count' => $count,
+                'percent' => $this->percent($count, $summary['total']),
+            ];
+        }
+
+        return $rows;
+    }
 
     private function percent(int|float $part, int $whole): float
     {

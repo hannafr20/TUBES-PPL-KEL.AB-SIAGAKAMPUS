@@ -12,6 +12,7 @@ use App\Http\Controllers\EmergencyContactController;
 use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\ParkingController;
 use App\Http\Controllers\ParkingManagementController;
+use App\Http\Controllers\AnalyticsController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -83,4 +84,9 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin/parkir')->name('admin.p
     Route::patch('/{zone}/toggle', [ParkingManagementController::class, 'toggle'])->name('toggle');
     Route::delete('/{zone}', [ParkingManagementController::class, 'destroy'])->name('destroy');
 });
+
+// PBI 14: Dashboard Analitik Operasional (khusus admin)
+Route::middleware(['auth', 'role:admin'])
+    ->get('/admin/analitik', [AnalyticsController::class, 'index'])
+    ->name('admin.analytics.index');
 require __DIR__.'/auth.php';

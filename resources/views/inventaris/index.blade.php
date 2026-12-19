@@ -5,9 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Inventaris Antisipasi Bencana - SiagaKampus Tel-U</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@v9.2.4/ol.css">
     <style>
-        #picker-map { width: 100%; height: 260px; border-radius: 8px; border: 1px solid #dee2e6; }
         .badge-gedung { background-color: #0d6efd; }
         .badge-taman { background-color: #198754; }
         .badge-lapangan { background-color: #fd7e14; }
@@ -23,7 +21,6 @@
     <div class="container">
         <a class="navbar-brand fw-bold" href="{{ route('inventories.index') }}">🎒 Inventaris Bencana Tel-U (PBI 12)</a>
         <div class="d-flex flex-wrap gap-2">
-            <a href="{{ route('map.index') }}" class="btn btn-primary btn-sm fw-semibold">🗺️ view.map</a>
             <a href="{{ route('reports.create') }}" class="btn btn-danger btn-sm fw-semibold">🚨 Lapor Banjir (PBI 4)</a>
             <a href="{{ route('edukasi.index') }}" class="btn btn-success btn-sm fw-semibold">📚 Edukasi (PBI 13)</a>
         </div>
@@ -60,68 +57,53 @@
                 <form action="{{ route('inventories.store') }}" method="POST">
                     @csrf
                     <div class="row g-3">
-                        <div class="col-md-5">
-                            <div class="mb-2">
-                                <label class="form-label fw-semibold">Pilih Cepat Lokasi Kampus Tel-U (Opsional)</label>
-                                <select id="preset-lokasi" class="form-select form-select-sm">
-                                    <option value="">-- Pilih atau ketik manual di bawah --</option>
-                                    <option value="Gedung Kuliah Terpadu TULT" data-type="gedung" data-lat="-6.9745000" data-lng="107.6302000">Gedung Kuliah Terpadu TULT</option>
-                                    <option value="Gedung Grha Widyatama (GKU)" data-type="gedung" data-lat="-6.9728000" data-lng="107.6318000">Gedung Grha Widyatama (GKU)</option>
-                                    <option value="Gedung Cacuk Gunawan (FRI)" data-type="gedung" data-lat="-6.9735000" data-lng="107.6338000">Gedung Cacuk Gunawan (FRI)</option>
-                                    <option value="Asrama Putri Gedung C & D" data-type="gedung" data-lat="-6.9721000" data-lng="107.6325000">Asrama Putri Gedung C & D</option>
-                                    <option value="Gedung Rektorat Bangkit" data-type="gedung" data-lat="-6.9739000" data-lng="107.6308000">Gedung Rektorat Bangkit</option>
-                                    <option value="Danau Situ Techno" data-type="taman" data-lat="-6.9748000" data-lng="107.6295000">Danau Situ Techno</option>
-                                    <option value="Taman Danau Galau & Open Library" data-type="taman" data-lat="-6.9730000" data-lng="107.6300000">Taman Danau Galau & Open Library</option>
-                                    <option value="Lapangan Merah Tel-U" data-type="lapangan" data-lat="-6.9724000" data-lng="107.6292000">Lapangan Merah Tel-U</option>
-                                    <option value="Lapangan Basket Student Center" data-type="lapangan" data-lat="-6.9718000" data-lng="107.6288000">Lapangan Basket Student Center</option>
-                                </select>
-                            </div>
-                            <div class="mb-2">
-                                <label class="form-label fw-semibold">Nama Lokasi (Gedung / Taman / Lapangan) *</label>
-                                <input type="text" id="input-lokasi" name="lokasi" class="form-control" placeholder="Contoh: Gedung Bangkit / Taman GKU" required>
-                            </div>
-                            <div class="mb-2">
-                                <label class="form-label fw-semibold">Tipe Lokasi *</label>
-                                <select id="input-type" name="location_type" class="form-select" required>
-                                    <option value="gedung">Gedung</option>
-                                    <option value="taman">Taman</option>
-                                    <option value="lapangan">Lapangan</option>
-                                </select>
-                            </div>
-                            <div class="row g-2 mb-2">
-                                <div class="col-7">
-                                    <label class="form-label fw-semibold">Atribut *</label>
-                                    <select name="atribut" class="form-select" required>
-                                        @foreach ($atributList as $attr)
-                                            <option value="{{ $attr }}">{{ $attr }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                                <div class="col-5">
-                                    <label class="form-label fw-semibold">Jumlah *</label>
-                                    <input type="number" name="jumlah" min="1" value="1" class="form-control" required>
-                                </div>
-                            </div>
-                            <div class="row g-2">
-                                <div class="col-6">
-                                    <label class="form-label small text-muted">Latitude</label>
-                                    <input type="text" id="lat-input" name="latitude" value="-6.9733000" class="form-control form-control-sm" required>
-                                </div>
-                                <div class="col-6">
-                                    <label class="form-label small text-muted">Longitude</label>
-                                    <input type="text" id="lng-input" name="longitude" value="107.6305000" class="form-control form-control-sm" required>
-                                </div>
-                            </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Pilih Cepat Lokasi Tel-U (Opsional)</label>
+                            <select id="preset-lokasi" class="form-select">
+                                <option value="">-- Pilih atau ketik manual di sebelah --</option>
+                                <option value="Gedung Kuliah Terpadu TULT" data-type="gedung">Gedung Kuliah Terpadu TULT</option>
+                                <option value="Gedung Grha Widyatama (GKU)" data-type="gedung">Gedung Grha Widyatama (GKU)</option>
+                                <option value="Gedung Cacuk Gunawan (FRI)" data-type="gedung">Gedung Cacuk Gunawan (FRI)</option>
+                                <option value="Asrama Putri Gedung C & D" data-type="gedung">Asrama Putri Gedung C & D</option>
+                                <option value="Gedung Rektorat Bangkit" data-type="gedung">Gedung Rektorat Bangkit</option>
+                                <option value="Danau Situ Techno" data-type="taman">Danau Situ Techno</option>
+                                <option value="Taman Danau Galau & Open Library" data-type="taman">Taman Danau Galau & Open Library</option>
+                                <option value="Lapangan Merah Tel-U" data-type="lapangan">Lapangan Merah Tel-U</option>
+                                <option value="Lapangan Basket Student Center" data-type="lapangan">Lapangan Basket Student Center</option>
+                            </select>
                         </div>
 
-                        <div class="col-md-7">
-                            <label class="form-label fw-semibold">Klik Peta Kampus untuk Set Titik Ikon BACKPACK</label>
-                            <div id="picker-map"></div>
-                            <small class="text-muted">Titik koordinat otomatis tersimpan dan tampil sebagai ikon <strong>BACKPACK</strong> di <code>view.map</code>.</small>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Nama Lokasi (Gedung / Taman / Lapangan) *</label>
+                            <input type="text" id="input-lokasi" name="lokasi" class="form-control" placeholder="Contoh: Gedung Bangkit / Taman GKU" required>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Tipe Lokasi *</label>
+                            <select id="input-type" name="location_type" class="form-select" required>
+                                <option value="gedung">Gedung</option>
+                                <option value="taman">Taman</option>
+                                <option value="lapangan">Lapangan</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-5">
+                            <label class="form-label fw-semibold">Jenis Atribut *</label>
+                            <select name="atribut" class="form-select" required>
+                                @foreach ($atributList as $attr)
+                                    <option value="{{ $attr }}">{{ $attr }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label fw-semibold">Jumlah *</label>
+                            <input type="number" name="jumlah" min="1" value="1" class="form-control" required>
                         </div>
                     </div>
+
                     <div class="mt-3 text-end">
-                        <button type="submit" class="btn btn-primary fw-semibold">Simpan & Sinkronkan ke Peta</button>
+                        <button type="submit" class="btn btn-primary fw-semibold">Simpan Inventaris</button>
                     </div>
                 </form>
             </div>
@@ -146,7 +128,6 @@
                 <div>
                     <span class="badge badge-{{ $inventory->location_type }} text-uppercase me-1">{{ $inventory->location_type }}</span>
                     <strong class="fs-5">🎒 {{ $inventory->lokasi }}</strong>
-                    <small class="text-muted ms-2">({{ $inventory->latitude }}, {{ $inventory->longitude }})</small>
                 </div>
                 <button class="btn btn-warning btn-sm fw-semibold" data-bs-toggle="modal" data-bs-target="#modalPakai{{ $inventory->id }}">
                     📝 Isi Form Pemakaian
@@ -283,53 +264,12 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 @if ($isAdminOrDosen)
-<script src="https://cdn.jsdelivr.net/npm/ol@v9.2.4/dist/ol.js"></script>
 <script>
-    const teluCenter = ol.proj.fromLonLat([107.6305, -6.9733]);
-    const markerSource = new ol.source.Vector();
-    const markerFeature = new ol.Feature({ geometry: new ol.geom.Point(teluCenter) });
-    markerSource.addFeature(markerFeature);
-
-    const pickerMap = new ol.Map({
-        target: 'picker-map',
-        layers: [
-            new ol.layer.Tile({ source: new ol.source.OSM() }),
-            new ol.layer.Vector({
-                source: markerSource,
-                style: new ol.style.Style({
-                    image: new ol.style.Circle({
-                        radius: 7,
-                        fill: new ol.style.Fill({ color: '#0d6efd' }),
-                        stroke: new ol.style.Stroke({ color: '#fff', width: 2 })
-                    })
-                })
-            })
-        ],
-        view: new ol.View({ center: teluCenter, zoom: 16 })
-    });
-
-    pickerMap.on('singleclick', function (evt) {
-        const lonLat = ol.proj.toLonLat(evt.coordinate);
-        markerFeature.getGeometry().setCoordinates(evt.coordinate);
-        document.getElementById('lng-input').value = lonLat[0].toFixed(7);
-        document.getElementById('lat-input').value = lonLat[1].toFixed(7);
-    });
-
     document.getElementById('preset-lokasi').addEventListener('change', function () {
         const opt = this.options[this.selectedIndex];
         if (!opt.value) return;
-
-        const lat = parseFloat(opt.dataset.lat);
-        const lng = parseFloat(opt.dataset.lng);
-
         document.getElementById('input-lokasi').value = opt.value;
         document.getElementById('input-type').value = opt.dataset.type;
-        document.getElementById('lat-input').value = lat.toFixed(7);
-        document.getElementById('lng-input').value = lng.toFixed(7);
-
-        const coord = ol.proj.fromLonLat([lng, lat]);
-        markerFeature.getGeometry().setCoordinates(coord);
-        pickerMap.getView().animate({ center: coord, duration: 400 });
     });
 </script>
 @endif

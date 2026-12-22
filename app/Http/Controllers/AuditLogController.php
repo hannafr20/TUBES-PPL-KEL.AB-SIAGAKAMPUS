@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\AuditLog;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * PBI-10: Audit Trail (read-only). Khusus admin (dijaga di routes).
@@ -56,5 +57,27 @@ class AuditLogController extends Controller
         ];
 
         return view('admin.audit-logs.index', compact('logs', 'stats', 'search', 'dateFrom', 'dateTo'));
+    }
+
+    public function export(): StreamedResponse
+    {
+        $logs = AuditLog::with('user:id,name,email')->latest('created_at')->latest('id')->get();
+
+        return response()->streamDownload(function () use ($logs) {
+            $out = fopen('php://output', 'w');
+            fputcsv($out, ['ID', 'Waktu', 'Aktor', 'Email', 'Aksi', 'Deskripsi', 'IP']);
+            foreach ($logs as $log) {
+                fputcsv($out, [
+                    $log->id,
+                    $log->created_at?->toDateTimeString(),
+                    $log->user?->name ?? 'Sistem',
+                    $log->user?->email ?? '',
+                    $log->action,
+                    $log->description,
+                    $log->ip_address,
+                ]);
+            }
+            fclose($out);
+        }, 'audit-logs-'.now()->format('Ymd-His').'.csv', ['Content-Type' => 'text/csv']);
     }
 }

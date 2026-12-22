@@ -1,19 +1,23 @@
 <x-app-layout>
-    <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700&display=swap" rel="stylesheet" />
-
     <x-slot name="header">
-        <div class="flex flex-wrap items-center justify-between gap-3" style="font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;">
+        <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
                 <p class="text-xs font-semibold uppercase tracking-wider text-teal-600">PBI-10 · Keamanan</p>
                 <h2 class="text-xl font-bold text-slate-800">Audit Log Sistem</h2>
             </div>
-            <span class="inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white">
-                <i data-lucide="lock" class="h-3.5 w-3.5"></i> Read-Only Audit Trail
-            </span>
+            <div class="flex flex-wrap items-center gap-2">
+                <a href="{{ route('admin.audit.export') }}"
+                   class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-bold text-slate-700 shadow-sm hover:bg-slate-50">
+                    <i data-lucide="download" class="h-3.5 w-3.5"></i> Ekspor CSV
+                </a>
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white">
+                    <i data-lucide="lock" class="h-3.5 w-3.5"></i> Read-Only Audit Trail
+                </span>
+            </div>
         </div>
     </x-slot>
 
-    <div class="py-8" style="font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;">
+    <div class="py-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
             {{-- Ringkasan --}}
@@ -148,7 +152,4 @@
             </p>
         </div>
     </div>
-
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <script>try { lucide.createIcons(); } catch (e) {}</script>
 </x-app-layout>

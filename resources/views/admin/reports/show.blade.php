@@ -154,8 +154,4 @@
             </div>
         </div>
     </div>
-
-    <style>[x-cloak]{display:none !important}</style>
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <script>try { lucide.createIcons(); } catch (e) {}</script>
 </x-app-layout>

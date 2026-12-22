@@ -37,8 +37,8 @@ class InventoryController extends Controller
         $validated = $request->validate([
             'lokasi'        => 'required|string|max:150',
             'location_type' => 'required|in:gedung,taman,lapangan',
-            'latitude'      => 'required|numeric',
-            'longitude'     => 'required|numeric',
+            'latitude'      => 'nullable|numeric|between:-90,90',
+            'longitude'     => 'nullable|numeric|between:-180,180',
             'atribut'       => ['required', Rule::in(Inventory::ATRIBUT_LIST)],
             'jumlah'        => 'required|integer|min:1',
         ], [
@@ -53,8 +53,8 @@ class InventoryController extends Controller
                 ],
                 [
                     'user_id'   => Auth::id(),
-                    'latitude'  => $validated['latitude'],
-                    'longitude' => $validated['longitude'],
+                    'latitude'  => $validated['latitude'] ?? -6.9733000,
+                    'longitude' => $validated['longitude'] ?? 107.6305000,
                 ]
             );
 
@@ -205,7 +205,7 @@ class InventoryController extends Controller
     private function authorizeAdminOrDosen(): void
     {
         $user = Auth::user();
-        if (!$user || !in_array(strtolower($user->role ?? ''), ['admin', 'dosen'])) {
+        if (! $user || ! $user->hasAnyRole(['admin', 'dosen'])) {
             abort(403, 'Akses ditolak. Hanya Admin atau Dosen yang dapat mengisi/mengubah inventaris.');
         }
     }

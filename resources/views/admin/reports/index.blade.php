@@ -2,9 +2,13 @@
     <x-slot name="header">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-                <p class="text-xs font-semibold uppercase tracking-wider text-teal-600">PBI-05 · Operasi</p>
+                <p class="text-xs font-semibold uppercase tracking-wider text-teal-600">Operasi</p>
                 <h2 class="text-xl font-bold text-slate-800">Manajemen Laporan Banjir</h2>
             </div>
+            <a href="{{ route('admin.reports.export') }}"
+               class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 shadow-sm hover:bg-slate-50">
+                <i data-lucide="download" class="h-4 w-4"></i> Ekspor CSV
+            </a>
         </div>
     </x-slot>
 
@@ -181,7 +185,4 @@
             </div>
         </div>
     </div>
-
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <script>try { lucide.createIcons(); } catch (e) {}</script>
 </x-app-layout>

@@ -33,7 +33,11 @@ return [
 
     ['group' => 'Peta & Informasi', 'pbi' => 'PBI-11', 'label' => 'Cuaca & Peringatan Dini',
      'desc' => 'Prakiraan cuaca kampus dan peringatan.',
-     'route' => 'weather.index', 'roles' => $semua],
+     'route' => 'cuaca.index', 'roles' => $semua],
+
+    ['group' => 'Peta & Informasi', 'pbi' => 'PBI-15', 'label' => 'Notifikasi Broadcast',
+     'desc' => 'Pesan dan peringatan resmi dari admin.',
+     'route' => 'notifications.index', 'roles' => $semua],
 
     ['group' => 'Peta & Informasi', 'pbi' => 'PBI-13', 'label' => 'Edukasi & SOP',
      'desc' => 'Panduan mitigasi dan SOP menghadapi banjir.',
@@ -72,4 +76,12 @@ return [
     ['group' => 'Pengelolaan', 'pbi' => 'PBI-10', 'label' => 'Audit Log',
      'desc' => 'Riwayat aktivitas sistem.',
      'route' => 'admin.audit.index', 'roles' => ['admin']],
+
+    ['group' => 'Pengelolaan', 'pbi' => 'PBI-15', 'label' => 'Broadcast Pesan',
+     'desc' => 'Kirim peringatan darurat ke pengguna berdasarkan role.',
+     'route' => 'admin.broadcast.index', 'roles' => ['admin']],
+
+    ['group' => 'Pengelolaan', 'pbi' => 'PBI-06', 'label' => 'Dispatch SOS',
+     'desc' => 'Tangani dan tugaskan tim ke sinyal SOS aktif.',
+     'route' => 'admin.sos.index', 'roles' => ['admin'], 'accent' => 'danger'],
 ];

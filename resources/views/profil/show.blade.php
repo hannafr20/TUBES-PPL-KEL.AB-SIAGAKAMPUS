@@ -6,11 +6,11 @@
     <title>Profil Saya - SiagaKampus Tel-U</title>
     @vite(['resources/css/app.css'])
 </head>
-<body class="bg-emerald-50 text-slate-800 font-sans min-h-screen">
-    <div class="max-w-md mx-auto px-4 py-6 space-y-5">
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen">
+    <div class="max-w-lg mx-auto px-4 py-8 space-y-5">
 
         <header>
-            <span class="px-2 py-0.5 text-[10px] font-bold uppercase bg-sky-700 text-white rounded-full">PBI 1</span>
+            <a href="{{ route('dashboard') }}" class="inline-flex items-center gap-1 text-sm font-semibold text-teal-700 hover:text-teal-800">← Kembali ke Dashboard</a>
             <h1 class="mt-2 text-2xl font-extrabold text-slate-900">Profil saya</h1>
             <p class="text-sm text-slate-500">Identitas yang siap membantu saat dibutuhkan</p>
         </header>
@@ -28,7 +28,7 @@
                     <img src="{{ asset('storage/' . $user->photo_path) }}" alt="Foto profil"
                          class="h-16 w-16 rounded-full object-cover">
                 @else
-                    <div class="h-16 w-16 rounded-full bg-sky-200 text-sky-900 flex items-center justify-center text-xl font-bold">
+                    <div class="h-16 w-16 rounded-full bg-teal-100 text-teal-800 flex items-center justify-center text-xl font-bold">
                         {{ strtoupper(mb_substr($user->name, 0, 1)) }}
                     </div>
                 @endif
@@ -44,7 +44,7 @@
             <div class="flex items-center justify-between">
                 <h2 class="font-bold">Informasi pribadi</h2>
                 <a href="{{ route('profil.edit') }}"
-                   class="text-xs font-bold px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white transition">
+                   class="text-xs font-bold px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white transition">
                     Edit data diri
                 </a>
             </div>

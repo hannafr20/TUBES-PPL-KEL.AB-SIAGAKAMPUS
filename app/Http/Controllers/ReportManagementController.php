@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * PBI-05 (TPA-22): Manajemen & Verifikasi Laporan Banjir. Khusus role admin (dijaga di routes).
@@ -124,5 +125,31 @@ class ReportManagementController extends Controller
         return redirect()
             ->route('admin.reports.index')
             ->with('success', "Laporan #{$id} berhasil dihapus.");
+    }
+
+    public function export(): StreamedResponse
+    {
+        $reports = Report::with(['user:id,name', 'reviewer:id,name'])->latest()->get();
+
+        return response()->streamDownload(function () use ($reports) {
+            $out = fopen('php://output', 'w');
+            fputcsv($out, ['ID', 'Nama', 'NIM', 'Jurusan', 'Lokasi', 'Tipe', 'Tinggi Air (cm)', 'Status', 'Peninjau', 'Pengaduan', 'Dibuat']);
+            foreach ($reports as $r) {
+                fputcsv($out, [
+                    $r->id,
+                    $r->nama,
+                    $r->nim,
+                    $r->jurusan,
+                    $r->lokasi,
+                    $r->location_type,
+                    $r->water_depth_cm,
+                    $r->status,
+                    $r->reviewer?->name,
+                    $r->pengaduan,
+                    $r->created_at?->toDateTimeString(),
+                ]);
+            }
+            fclose($out);
+        }, 'laporan-banjir-'.now()->format('Ymd-His').'.csv', ['Content-Type' => 'text/csv']);
     }
 }

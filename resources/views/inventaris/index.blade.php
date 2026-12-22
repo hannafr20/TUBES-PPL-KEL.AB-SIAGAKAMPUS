@@ -1,66 +1,50 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Inventaris Antisipasi Bencana - SiagaKampus Tel-U</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <style>
-        .badge-gedung { background-color: #0d6efd; }
-        .badge-taman { background-color: #198754; }
-        .badge-lapangan { background-color: #fd7e14; }
-    </style>
-</head>
-<body class="bg-light">
-
-@php
-    $isAdminOrDosen = auth()->check() && in_array(strtolower(auth()->user()->role ?? ''), ['admin', 'dosen']);
-@endphp
-
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm mb-4">
-    <div class="container">
-        <a class="navbar-brand fw-bold" href="{{ route('inventories.index') }}">🎒 Inventaris Bencana Tel-U (PBI 12)</a>
-        <div class="d-flex flex-wrap gap-2">
-            <a href="{{ route('reports.create') }}" class="btn btn-danger btn-sm fw-semibold">🚨 Lapor Banjir (PBI 4)</a>
-            <a href="{{ route('edukasi.index') }}" class="btn btn-success btn-sm fw-semibold">📚 Edukasi (PBI 13)</a>
+<x-app-layout>
+    <x-slot name="header">
+        <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-teal-600">Pengelolaan</p>
+            <h2 class="text-xl font-bold text-slate-800">Inventaris Bencana</h2>
         </div>
-    </div>
-</nav>
+    </x-slot>
 
-<div class="container pb-5">
-    {{-- Notifikasi Sukses / Error --}}
-    @if (session('success'))
-        <div class="alert alert-success alert-dismissible fade show">
-            ✅ {{ session('success') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    @endif
+    @php
+        $isAdminOrDosen = auth()->check() && auth()->user()->hasAnyRole(['admin', 'dosen']);
+        $typeBadges = [
+            'gedung' => 'bg-sky-100 text-sky-800',
+            'taman' => 'bg-emerald-100 text-emerald-800',
+            'lapangan' => 'bg-amber-100 text-amber-800',
+        ];
+    @endphp
 
-    @if ($errors->any())
-        <div class="alert alert-danger">
-            <strong>⚠️ Terjadi kesalahan:</strong>
-            <ul class="mb-0 mt-1">
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
+    <div class="py-8">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
-    {{-- FORM UPLOAD INVENTORY (HANYA ADMIN & DOSEN) --}}
-    @if ($isAdminOrDosen)
-        <div class="card shadow-sm mb-4 border-primary">
-            <div class="card-header bg-primary text-white fw-bold">
-                ➕ Upload / Tambah Stok Inventaris (Khusus Admin & Dosen)
-            </div>
-            <div class="card-body">
-                <form action="{{ route('inventories.store') }}" method="POST">
-                    @csrf
-                    <div class="row g-3">
-                        <div class="col-md-6">
-                            <label class="form-label fw-semibold">Pilih Cepat Lokasi Tel-U (Opsional)</label>
-                            <select id="preset-lokasi" class="form-select">
-                                <option value="">-- Pilih atau ketik manual di sebelah --</option>
+            @if (session('success'))
+                <div role="status" class="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+                    {{ session('success') }}
+                </div>
+            @endif
+
+            @if ($errors->any())
+                <div role="alert" class="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+                    <p class="font-bold">Terjadi kesalahan:</p>
+                    <ul class="mt-1 list-disc list-inside space-y-0.5">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            {{-- Form Tambah Inventaris (Hanya Admin & Dosen) --}}
+            @if ($isAdminOrDosen)
+                <details class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm" @if ($errors->any()) open @endif>
+                    <summary class="cursor-pointer text-sm font-bold text-teal-700">+ Tambah / Update Stok Inventaris</summary>
+                    <form action="{{ route('inventories.store') }}" method="POST" class="mt-4 grid gap-4 sm:grid-cols-2">
+                        @csrf
+                        <div>
+                            <label for="preset-lokasi" class="block text-xs font-semibold text-slate-700">Pilih Cepat Lokasi Tel-U (Opsional)</label>
+                            <select id="preset-lokasi" class="mt-1 block w-full rounded-xl border-slate-300 text-sm shadow-sm focus:border-teal-500 focus:ring-teal-500">
+                                <option value="">-- Pilih atau ketik manual --</option>
                                 <option value="Gedung Kuliah Terpadu TULT" data-type="gedung">Gedung Kuliah Terpadu TULT</option>
                                 <option value="Gedung Grha Widyatama (GKU)" data-type="gedung">Gedung Grha Widyatama (GKU)</option>
                                 <option value="Gedung Cacuk Gunawan (FRI)" data-type="gedung">Gedung Cacuk Gunawan (FRI)</option>
@@ -73,206 +57,225 @@
                             </select>
                         </div>
 
-                        <div class="col-md-6">
-                            <label class="form-label fw-semibold">Nama Lokasi (Gedung / Taman / Lapangan) *</label>
-                            <input type="text" id="input-lokasi" name="lokasi" class="form-control" placeholder="Contoh: Gedung Bangkit / Taman GKU" required>
+                        <div>
+                            <label for="input-lokasi" class="block text-xs font-semibold text-slate-700">Nama Lokasi *</label>
+                            <input type="text" id="input-lokasi" name="lokasi" required
+                                   placeholder="Contoh: Gedung Bangkit / Taman GKU"
+                                   class="mt-1 block w-full rounded-xl border-slate-300 text-sm shadow-sm focus:border-teal-500 focus:ring-teal-500">
                         </div>
 
-                        <div class="col-md-4">
-                            <label class="form-label fw-semibold">Tipe Lokasi *</label>
-                            <select id="input-type" name="location_type" class="form-select" required>
+                        <div>
+                            <label for="input-type" class="block text-xs font-semibold text-slate-700">Tipe Lokasi *</label>
+                            <select id="input-type" name="location_type" required
+                                    class="mt-1 block w-full rounded-xl border-slate-300 text-sm shadow-sm focus:border-teal-500 focus:ring-teal-500">
                                 <option value="gedung">Gedung</option>
                                 <option value="taman">Taman</option>
                                 <option value="lapangan">Lapangan</option>
                             </select>
                         </div>
 
-                        <div class="col-md-5">
-                            <label class="form-label fw-semibold">Jenis Atribut *</label>
-                            <select name="atribut" class="form-select" required>
-                                @foreach ($atributList as $attr)
-                                    <option value="{{ $attr }}">{{ $attr }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-
-                        <div class="col-md-3">
-                            <label class="form-label fw-semibold">Jumlah *</label>
-                            <input type="number" name="jumlah" min="1" value="1" class="form-control" required>
-                        </div>
-                    </div>
-
-                    <div class="mt-3 text-end">
-                        <button type="submit" class="btn btn-primary fw-semibold">Simpan Inventaris</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    @endif
-
-    {{-- FILTER TIPE LOKASI --}}
-    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-        <h4 class="mb-0 fw-bold">Daftar Lokasi Inventaris</h4>
-        <div class="btn-group btn-group-sm">
-            <a href="{{ route('inventories.index') }}" class="btn {{ !request('location_type') ? 'btn-dark' : 'btn-outline-dark' }}">Semua</a>
-            <a href="{{ route('inventories.index', ['location_type' => 'gedung']) }}" class="btn {{ request('location_type') === 'gedung' ? 'btn-dark' : 'btn-outline-dark' }}">Gedung</a>
-            <a href="{{ route('inventories.index', ['location_type' => 'taman']) }}" class="btn {{ request('location_type') === 'taman' ? 'btn-dark' : 'btn-outline-dark' }}">Taman</a>
-            <a href="{{ route('inventories.index', ['location_type' => 'lapangan']) }}" class="btn {{ request('location_type') === 'lapangan' ? 'btn-dark' : 'btn-outline-dark' }}">Lapangan</a>
-        </div>
-    </div>
-
-    {{-- LIST LOKASI & STOK --}}
-    @forelse ($inventories as $inventory)
-        <div class="card shadow-sm mb-4" id="lokasi-{{ $inventory->id }}">
-            <div class="card-header bg-white d-flex justify-content-between align-items-center flex-wrap gap-2">
-                <div>
-                    <span class="badge badge-{{ $inventory->location_type }} text-uppercase me-1">{{ $inventory->location_type }}</span>
-                    <strong class="fs-5">🎒 {{ $inventory->lokasi }}</strong>
-                </div>
-                <button class="btn btn-warning btn-sm fw-semibold" data-bs-toggle="modal" data-bs-target="#modalPakai{{ $inventory->id }}">
-                    📝 Isi Form Pemakaian
-                </button>
-            </div>
-
-            <div class="card-body">
-                <div class="table-responsive">
-                    <table class="table table-sm table-bordered align-middle mb-0">
-                        <thead class="table-light">
-                            <tr>
-                                <th>Jenis Atribut</th>
-                                <th width="140">Stok Tersedia</th>
-                                @if ($isAdminOrDosen)
-                                    <th width="210">Update Stok (Admin/Dosen)</th>
-                                @endif
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach ($inventory->items as $item)
-                                <tr>
-                                    <td class="fw-semibold">{{ $item->atribut }}</td>
-                                    <td>
-                                        <span class="badge {{ $item->jumlah > 0 ? 'bg-success' : 'bg-secondary' }} fs-6">
-                                            {{ $item->jumlah }}
-                                        </span>
-                                    </td>
-                                    @if ($isAdminOrDosen)
-                                        <td>
-                                            <form action="{{ route('inventories.items.update', $item->id) }}" method="POST" class="d-flex gap-1">
-                                                @csrf
-                                                @method('PATCH')
-                                                <input type="number" name="jumlah" value="{{ $item->jumlah }}" min="0" class="form-control form-control-sm">
-                                                <button type="submit" class="btn btn-outline-primary btn-sm">Simpan</button>
-                                            </form>
-                                        </td>
-                                    @endif
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-
-                {{-- Riwayat Pemakaian di Lokasi Ini --}}
-                @if ($inventory->usages->count() > 0)
-                    <div class="mt-3">
-                        <small class="fw-bold text-muted d-block mb-2">Riwayat Pengambilan / Pemakaian Terbaru:</small>
-                        <div class="table-responsive">
-                            <table class="table table-sm table-striped small mb-0">
-                                <thead>
-                                    <tr>
-                                        <th>Waktu</th>
-                                        <th>Nama (NIM)</th>
-                                        <th>Atribut & Jumlah</th>
-                                        <th>Alasan</th>
-                                        <th>Foto Bukti</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach ($inventory->usages as $usage)
-                                        <tr>
-                                            <td>{{ $usage->created_at->format('d/m/Y H:i') }}</td>
-                                            <td>{{ $usage->nama }} ({{ $usage->nim }})</td>
-                                            <td>{{ $usage->item->atribut ?? '-' }} (<strong>{{ $usage->jumlah_diambil }}</strong>)</td>
-                                            <td>{{ $usage->alasan }}</td>
-                                            <td>
-                                                <a href="{{ asset('storage/' . $usage->photo_path) }}" target="_blank" class="btn btn-outline-secondary btn-sm py-0">Lihat Foto</a>
-                                            </td>
-                                        </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                @endif
-            </div>
-        </div>
-
-        {{-- MODAL FORM PEMAKAIAN --}}
-        <div class="modal fade" id="modalPakai{{ $inventory->id }}" tabindex="-1">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                    <form action="{{ route('inventories.usage.store', $inventory->id) }}" method="POST" enctype="multipart/form-data">
-                        @csrf
-                        <div class="modal-header bg-warning">
-                            <h5 class="modal-title fw-bold">Form Pemakaian — {{ $inventory->lokasi }}</h5>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                        </div>
-                        <div class="modal-body">
-                            <div class="mb-2">
-                                <label class="form-label fw-semibold">Atribut yang Diambil *</label>
-                                <select name="inventory_item_id" class="form-select" required>
-                                    @foreach ($inventory->items as $item)
-                                        <option value="{{ $item->id }}" {{ $item->jumlah == 0 ? 'disabled' : '' }}>
-                                            {{ $item->atribut }} (Stok: {{ $item->jumlah }})
-                                        </option>
+                        <div class="grid grid-cols-3 gap-3">
+                            <div class="col-span-2">
+                                <label for="atribut" class="block text-xs font-semibold text-slate-700">Jenis Atribut *</label>
+                                <select id="atribut" name="atribut" required
+                                        class="mt-1 block w-full rounded-xl border-slate-300 text-sm shadow-sm focus:border-teal-500 focus:ring-teal-500">
+                                    @foreach ($atributList as $attr)
+                                        <option value="{{ $attr }}">{{ $attr }}</option>
                                     @endforeach
                                 </select>
                             </div>
-                            <div class="mb-2">
-                                <label class="form-label fw-semibold">Jumlah Diambil *</label>
-                                <input type="number" name="jumlah_diambil" min="1" value="1" class="form-control" required>
-                            </div>
-                            <div class="mb-2">
-                                <label class="form-label fw-semibold">Nama *</label>
-                                <input type="text" name="nama" class="form-control" value="{{ auth()->user()->name ?? '' }}" required>
-                            </div>
-                            <div class="mb-2">
-                                <label class="form-label fw-semibold">NIM (10 Digit Tel-U) *</label>
-                                <input type="text" name="nim" pattern="[0-9]{10}" maxlength="10" class="form-control" placeholder="1301213088" required>
-                            </div>
-                            <div class="mb-2">
-                                <label class="form-label fw-semibold">Alasan Pemakaian *</label>
-                                <textarea name="alasan" rows="2" class="form-control" placeholder="Contoh: Evakuasi banjir di sekitar gedung..." required></textarea>
-                            </div>
-                            <div class="mb-2">
-                                <label class="form-label fw-semibold">Foto Atribut (Max 10MB) *</label>
-                                <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" class="form-control" required>
+                            <div>
+                                <label for="jumlah" class="block text-xs font-semibold text-slate-700">Jumlah *</label>
+                                <input id="jumlah" type="number" name="jumlah" min="1" value="1" required
+                                       class="mt-1 block w-full rounded-xl border-slate-300 text-sm shadow-sm focus:border-teal-500 focus:ring-teal-500">
                             </div>
                         </div>
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                            <button type="submit" class="btn btn-warning fw-bold">Kirim & Ambil Inventaris</button>
+
+                        <div class="sm:col-span-2 flex justify-end">
+                            <button type="submit"
+                                    class="rounded-xl bg-teal-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-teal-700">
+                                Simpan Inventaris
+                            </button>
                         </div>
                     </form>
+                </details>
+            @endif
+
+            {{-- Filter Tipe Lokasi --}}
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <h3 class="text-base font-bold text-slate-800">Daftar Lokasi Inventaris</h3>
+                <div class="flex flex-wrap gap-2">
+                    @foreach (['' => 'Semua', 'gedung' => 'Gedung', 'taman' => 'Taman', 'lapangan' => 'Lapangan'] as $val => $label)
+                        <a href="{{ $val ? route('inventories.index', ['location_type' => $val]) : route('inventories.index') }}"
+                           class="rounded-xl px-3.5 py-1.5 text-xs font-bold transition {{ request('location_type', '') === $val ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100' }}">
+                            {{ $label }}
+                        </a>
+                    @endforeach
                 </div>
             </div>
+
+            {{-- Daftar Lokasi & Stok --}}
+            @forelse ($inventories as $inventory)
+                <section x-data="{ modalOpen: false }" class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" id="lokasi-{{ $inventory->id }}">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
+                        <div class="flex items-center gap-2.5">
+                            <span class="rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase {{ $typeBadges[$inventory->location_type] ?? 'bg-slate-100 text-slate-700' }}">
+                                {{ $inventory->location_type }}
+                            </span>
+                            <h4 class="text-base font-bold text-slate-800">{{ $inventory->lokasi }}</h4>
+                        </div>
+                        @auth
+                            <button type="button" @click="modalOpen = true"
+                                    class="rounded-xl bg-amber-500 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-amber-600">
+                                Isi Form Pemakaian
+                            </button>
+                        @endauth
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-slate-200 text-sm">
+                            <thead class="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+                                <tr>
+                                    <th class="px-5 py-2.5">Jenis Atribut</th>
+                                    <th class="px-4 py-2.5">Stok Tersedia</th>
+                                    @if ($isAdminOrDosen)
+                                        <th class="px-5 py-2.5">Update Stok</th>
+                                    @endif
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                @foreach ($inventory->items as $item)
+                                    <tr>
+                                        <td class="px-5 py-3 font-semibold text-slate-800">{{ $item->atribut }}</td>
+                                        <td class="px-4 py-3">
+                                            <span class="inline-flex rounded-full px-3 py-0.5 text-xs font-bold {{ $item->jumlah > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500' }}">
+                                                {{ $item->jumlah }}
+                                            </span>
+                                        </td>
+                                        @if ($isAdminOrDosen)
+                                            <td class="px-5 py-3">
+                                                <form action="{{ route('inventories.items.update', $item->id) }}" method="POST" class="flex items-center gap-2">
+                                                    @csrf
+                                                    @method('PATCH')
+                                                    <input type="number" name="jumlah" value="{{ $item->jumlah }}" min="0"
+                                                           class="w-24 rounded-xl border-slate-300 text-sm shadow-sm focus:border-teal-500 focus:ring-teal-500">
+                                                    <button type="submit" class="rounded-xl bg-slate-900 px-3 py-1.5 text-xs font-bold text-white hover:bg-slate-700">
+                                                        Simpan
+                                                    </button>
+                                                </form>
+                                            </td>
+                                        @endif
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+
+                    @if ($inventory->usages->isNotEmpty())
+                        <div class="border-t border-slate-100 bg-slate-50/70 px-5 py-4">
+                            <p class="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">Riwayat Pemakaian Terbaru</p>
+                            <div class="overflow-x-auto">
+                                <table class="min-w-full divide-y divide-slate-200 text-xs">
+                                    <thead class="text-left text-slate-500">
+                                        <tr>
+                                            <th class="py-1.5 pr-3">Waktu</th>
+                                            <th class="py-1.5 pr-3">Nama (NIM)</th>
+                                            <th class="py-1.5 pr-3">Atribut & Jumlah</th>
+                                            <th class="py-1.5 pr-3">Alasan</th>
+                                            <th class="py-1.5">Foto</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-100">
+                                        @foreach ($inventory->usages as $usage)
+                                            <tr>
+                                                <td class="py-2 pr-3 text-slate-500">{{ $usage->created_at->format('d/m/Y H:i') }}</td>
+                                                <td class="py-2 pr-3 font-medium text-slate-700">{{ $usage->nama }} ({{ $usage->nim }})</td>
+                                                <td class="py-2 pr-3">{{ $usage->item->atribut ?? '-' }} (<strong>{{ $usage->jumlah_diambil }}</strong>)</td>
+                                                <td class="py-2 pr-3 text-slate-600">{{ $usage->alasan }}</td>
+                                                <td class="py-2">
+                                                    <a href="{{ asset('storage/'.$usage->photo_path) }}" target="_blank" rel="noopener noreferrer"
+                                                       class="font-semibold text-teal-700 underline">Lihat</a>
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    @endif
+
+                    {{-- Alpine Modal Form Pemakaian --}}
+                    @auth
+                        <div x-show="modalOpen" x-cloak
+                             class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm"
+                             @keydown.escape.window="modalOpen = false">
+                            <div @click.outside="modalOpen = false" class="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
+                                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                                    <h5 class="text-base font-bold text-slate-800">Form Pemakaian — {{ $inventory->lokasi }}</h5>
+                                    <button type="button" @click="modalOpen = false" class="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Tutup">
+                                        <i data-lucide="x" class="h-4 w-4"></i>
+                                    </button>
+                                </div>
+
+                                <form action="{{ route('inventories.usage.store', $inventory->id) }}" method="POST" enctype="multipart/form-data" class="mt-4 space-y-3">
+                                    @csrf
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700">Atribut yang Diambil *</label>
+                                        <select name="inventory_item_id" required class="mt-1 block w-full rounded-xl border-slate-300 text-sm focus:border-teal-500 focus:ring-teal-500">
+                                            @foreach ($inventory->items as $item)
+                                                <option value="{{ $item->id }}" @disabled($item->jumlah == 0)>
+                                                    {{ $item->atribut }} (Stok: {{ $item->jumlah }})
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-3">
+                                        <div>
+                                            <label class="block text-xs font-semibold text-slate-700">Jumlah Diambil *</label>
+                                            <input type="number" name="jumlah_diambil" min="1" value="1" required class="mt-1 block w-full rounded-xl border-slate-300 text-sm focus:border-teal-500 focus:ring-teal-500">
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-semibold text-slate-700">NIM (10 Digit) *</label>
+                                            <input type="text" name="nim" pattern="[0-9]{10}" maxlength="10" placeholder="1301213088" required class="mt-1 block w-full rounded-xl border-slate-300 font-mono text-sm focus:border-teal-500 focus:ring-teal-500">
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700">Nama *</label>
+                                        <input type="text" name="nama" value="{{ auth()->user()->name ?? '' }}" required class="mt-1 block w-full rounded-xl border-slate-300 text-sm focus:border-teal-500 focus:ring-teal-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700">Alasan Pemakaian *</label>
+                                        <textarea name="alasan" rows="2" required placeholder="Contoh: Evakuasi banjir di sekitar gedung..." class="mt-1 block w-full rounded-xl border-slate-300 text-sm focus:border-teal-500 focus:ring-teal-500"></textarea>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700">Foto Bukti (Max 10 MB) *</label>
+                                        <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required class="mt-1 block w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-teal-50 file:px-3 file:py-2 file:font-semibold file:text-teal-700">
+                                    </div>
+                                    <div class="flex justify-end gap-2 pt-3">
+                                        <button type="button" @click="modalOpen = false" class="rounded-xl bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-200">Batal</button>
+                                        <button type="submit" class="rounded-xl bg-amber-500 px-4 py-2 text-sm font-bold text-white hover:bg-amber-600">Kirim & Ambil</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    @endauth
+                </section>
+            @empty
+                <div class="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
+                    Belum ada data inventaris yang ditambahkan.
+                </div>
+            @endforelse
         </div>
-    @empty
-        <div class="alert alert-info">Belum ada data inventaris yang diunggah di lokasi mana pun.</div>
-    @endforelse
-</div>
+    </div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
-@if ($isAdminOrDosen)
-<script>
-    document.getElementById('preset-lokasi').addEventListener('change', function () {
-        const opt = this.options[this.selectedIndex];
-        if (!opt.value) return;
-        document.getElementById('input-lokasi').value = opt.value;
-        document.getElementById('input-type').value = opt.dataset.type;
-    });
-</script>
-@endif
-
-</body>
-</html>
+    @if ($isAdminOrDosen)
+        <script>
+            document.getElementById('preset-lokasi')?.addEventListener('change', function () {
+                const opt = this.options[this.selectedIndex];
+                if (!opt.value) return;
+                document.getElementById('input-lokasi').value = opt.value;
+                document.getElementById('input-type').value = opt.dataset.type;
+            });
+        </script>
+    @endif
+</x-app-layout>

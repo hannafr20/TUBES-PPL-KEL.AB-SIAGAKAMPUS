@@ -6,11 +6,14 @@
     <title>Edit Data Diri - SiagaKampus Tel-U</title>
     @vite(['resources/css/app.css'])
 </head>
-<body class="bg-emerald-50 text-slate-800 font-sans min-h-screen">
-    <div class="max-w-md mx-auto px-4 py-6 space-y-5">
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen">
+    <div class="max-w-lg mx-auto px-4 py-8 space-y-5">
 
         <header>
-            <a href="{{ route('profil.show') }}" class="text-sm font-medium text-sky-700">← Kembali</a>
+            <div class="flex items-center gap-4 text-sm font-semibold">
+                <a href="{{ route('profil.show') }}" class="text-teal-700 hover:text-teal-800">← Kembali ke Profil</a>
+                <a href="{{ route('dashboard') }}" class="text-slate-500 hover:text-slate-700">Dashboard</a>
+            </div>
             <h1 class="mt-2 text-2xl font-extrabold text-slate-900">Edit data diri</h1>
             <p class="text-sm text-slate-500">Profil saya / Data pribadi</p>
         </header>
@@ -23,7 +26,7 @@
                     <img src="{{ asset('storage/' . $user->photo_path) }}" alt="Foto profil"
                          class="h-16 w-16 rounded-full object-cover">
                 @else
-                    <div class="h-16 w-16 rounded-full bg-sky-200 text-sky-900 flex items-center justify-center text-xl font-bold">
+                    <div class="h-16 w-16 rounded-full bg-teal-100 text-teal-800 flex items-center justify-center text-xl font-bold">
                         {{ strtoupper(mb_substr($user->name, 0, 1)) }}
                     </div>
                 @endif
@@ -38,7 +41,7 @@
                     <p class="text-xs text-red-600">{{ $message }}</p>
                 @enderror
                 <button type="submit"
-                        class="w-full rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-bold py-2.5 text-sm transition">
+                        class="w-full rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold py-2.5 text-sm transition">
                     Unggah foto
                 </button>
             </form>

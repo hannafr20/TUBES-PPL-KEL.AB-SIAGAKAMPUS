@@ -20,10 +20,10 @@
         'PBI-01' => 'user-round', 'PBI-02' => 'map-pinned', 'PBI-03' => 'key-round', 'PBI-04' => 'file-warning',
         'PBI-05' => 'clipboard-check', 'PBI-06' => 'siren', 'PBI-07' => 'route', 'PBI-08' => 'users',
         'PBI-09' => 'car', 'PBI-10' => 'scroll-text', 'PBI-11' => 'cloud-rain', 'PBI-12' => 'package',
-        'PBI-13' => 'book-open', 'PBI-14' => 'chart-column', 'PBI-15' => 'map',
+        'PBI-13' => 'book-open', 'PBI-14' => 'chart-column', 'PBI-15' => 'megaphone',
     ];
     $menu = collect(config('siaga_menu', []))
-        ->filter(fn ($m) => $user->hasAnyRole($m['roles']))
+        ->filter(fn ($m) => $user->hasAnyRole($m['roles']) && ($isAdmin || Route::has($m['route'])))
         ->groupBy(fn ($m) => $m['group'] === 'Pengelolaan' ? 'Administrasi & Keamanan' : 'Pusat Operasi');
 
     /* ---------- Data laporan ---------- */
@@ -174,9 +174,13 @@
                         @php $tersedia = Route::has($item['route']); @endphp
                         <li>
                             @if ($tersedia)
+                                @php
+                                    $ikonItem = $item['route'] === 'notifications.index' ? 'bell' : ($ikonMenu[$item['pbi']] ?? 'circle');
+                                    $isDanger = ($item['accent'] ?? null) === 'danger';
+                                @endphp
                                 <a href="{{ route($item['route']) }}"
-                                   class="group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition hover:bg-white/5 hover:text-white {{ request()->routeIs($item['route']) ? 'bg-white/5 text-white' : '' }}">
-                                    <i data-lucide="{{ $ikonMenu[$item['pbi']] ?? 'circle' }}" class="h-[18px] w-[18px] text-slate-400 transition group-hover:text-teal-300"></i>
+                                   class="group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition {{ $isDanger ? 'text-rose-300 hover:bg-rose-500/10 hover:text-rose-200' : 'hover:bg-white/5 hover:text-white' }} {{ request()->routeIs($item['route']) ? 'bg-white/5 text-white' : '' }}">
+                                    <i data-lucide="{{ $ikonItem }}" class="h-[18px] w-[18px] transition {{ $isDanger ? 'text-rose-400' : 'text-slate-400 group-hover:text-teal-300' }}"></i>
                                     <span class="truncate">{{ $item['label'] }}</span>
                                 </a>
                             @else
@@ -242,9 +246,14 @@
                         <p class="truncate text-sm font-semibold text-slate-800">{{ $user->name }}</p>
                         <p class="truncate text-xs text-slate-500">{{ $user->email }}</p>
                     </div>
+                    @if (Route::has('profil.show'))
+                        <a href="{{ route('profil.show') }}" class="flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-slate-700 hover:bg-slate-50">
+                            <i data-lucide="id-card" class="h-4 w-4 text-slate-400"></i> Profil Kampus
+                        </a>
+                    @endif
                     @if (Route::has('profile.edit'))
                         <a href="{{ route('profile.edit') }}" class="flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-slate-700 hover:bg-slate-50">
-                            <i data-lucide="user-round" class="h-4 w-4"></i> Profil saya
+                            <i data-lucide="settings" class="h-4 w-4 text-slate-400"></i> Pengaturan Akun
                         </a>
                     @endif
                     <form method="POST" action="{{ route('logout') }}">
@@ -272,6 +281,11 @@
                 @if ($aksiKedua)
                     <a href="{{ $aksiKedua[1] }}" class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
                         <i data-lucide="{{ $aksiKedua[2] }}" class="h-4 w-4"></i> {{ $aksiKedua[0] }}
+                    </a>
+                @endif
+                @if (Route::has('sos.create'))
+                    <a href="{{ route('sos.create') }}" class="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-rose-700">
+                        <i data-lucide="siren" class="h-4 w-4"></i> SOS Darurat
                     </a>
                 @endif
                 @if ($aksiUtama)

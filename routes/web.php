@@ -61,6 +61,9 @@ Route::get('/edukasi', [EducationController::class, 'index'])->name('edukasi.ind
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/users', [UserManagementController::class, 'index'])->name('users.index');
     Route::patch('/users/{user}', [UserManagementController::class, 'update'])->name('users.update');
+    Route::get('/users/{user}/edit', [UserManagementController::class, 'edit'])->name('users.edit');
+    Route::put('/users/{user}', [UserManagementController::class, 'updateProfile'])->name('users.profile');
+    Route::delete('/users/{user}', [UserManagementController::class, 'destroy'])->name('users.destroy');
 
     Route::get('/reports', [ReportManagementController::class, 'index'])->name('reports.index');
     Route::get('/reports/{report}', [ReportManagementController::class, 'show'])->name('reports.show');

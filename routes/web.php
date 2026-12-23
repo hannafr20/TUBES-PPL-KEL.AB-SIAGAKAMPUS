@@ -13,6 +13,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ReportManagementController;
+use App\Http\Controllers\SarAssignmentController;
 use App\Http\Controllers\UserManagementController;
 use App\Http\Controllers\ZoneController;
 use Illuminate\Support\Facades\Route;
@@ -60,6 +61,12 @@ Route::middleware('auth')->group(function () {
         Route::get('/', [MapController::class, 'evacuationRoutes'])->name('index');
         Route::get('/calculate', [MapController::class, 'route'])->name('calculate');
     });
+
+    // PBI 08: Daftar Tugas Akun Petugas yang Di-assign (semua pengguna login)
+    Route::prefix('penugasan-saya')->name('assignments.')->group(function () {
+        Route::get('/', [SarAssignmentController::class, 'mine'])->name('mine');
+        Route::patch('/{assignment}/status', [SarAssignmentController::class, 'updateOwnStatus'])->name('mine.status');
+    });
 });
 
 // PBI 13: materi edukasi dan nomor darurat boleh dibaca semua pengunjung.
@@ -106,6 +113,15 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         Route::post('/', [MapController::class, 'store'])->name('store');
         Route::put('/{evacuationRoute}', [MapController::class, 'update'])->name('update');
         Route::delete('/{evacuationRoute}', [MapController::class, 'destroy'])->name('destroy');
+    });
+
+    // PBI 08: Penugasan Tim Lapangan / SAR Assignment (khusus admin)
+    Route::prefix('penugasan')->name('assignments.')->group(function () {
+        Route::get('/', [SarAssignmentController::class, 'index'])->name('index');
+        Route::post('/', [SarAssignmentController::class, 'store'])->name('store');
+        Route::put('/{assignment}', [SarAssignmentController::class, 'update'])->name('update');
+        Route::patch('/{assignment}/status', [SarAssignmentController::class, 'updateStatus'])->name('status');
+        Route::delete('/{assignment}', [SarAssignmentController::class, 'destroy'])->name('destroy');
     });
 });
 

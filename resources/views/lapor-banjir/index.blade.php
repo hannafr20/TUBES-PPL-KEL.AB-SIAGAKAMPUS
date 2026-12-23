@@ -16,8 +16,8 @@
                 <h1 class="font-extrabold text-sm sm:text-base text-white">SiagaKampus · LAPOR BANJIR</h1>
             </div>
             <div class="flex items-center gap-2 text-xs font-bold">
-                <a href="{{ route('map.index') }}" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
-                    🗺️ view.map
+                <a href="{{ route('dashboard') }}" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                    🏠 Dashboard
                 </a>
                 <a href="{{ route('inventories.index') }}" class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white transition">
                     🎒 Inventaris
@@ -94,7 +94,7 @@
                             <span>NIM (10 Digit Angka) *</span>
                             <span class="text-[10px] text-blue-400 font-mono">^[0-9]{10}$</span>
                         </label>
-                        <input type="text" name="nim" id="nim" value="{{ old('nim') }}" maxlength="10" pattern="[0-9]{10}"
+                        <input type="text" name="nim" id="nim" value="{{ old('nim', auth()->user()->nim ?? '') }}" maxlength="10" pattern="[0-9]{10}"
                             placeholder="Contoh: 1301213088" required
                             class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2.5 font-mono text-white focus:outline-none focus:border-red-500">
                         <p id="nimError" class="text-[11px] text-red-400 mt-1 hidden">⚠️ NIM harus tepat 10 digit angka!</p>
@@ -150,7 +150,20 @@
                     <input type="hidden" name="longitude" id="longitude" value="107.6302">
                 </div>
 
-                <!-- 5. Upload Foto (Max 10MB) -->
+                                <!-- 5. Perkiraan tinggi air (patokan visual, bukan sentimeter) -->
+                <div>
+                    <label for="water_level" class="block font-semibold mb-1.5 text-slate-300">Perkiraan Tinggi Air *</label>
+                    <select name="water_level" id="water_level" required
+                        class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-red-500">
+                        <option value="" disabled {{ old('water_level') ? '' : 'selected' }}>Pilih patokan tinggi air…</option>
+                        @foreach (\App\Models\Report::WATER_LEVELS as $key => $level)
+                            <option value="{{ $key }}" {{ old('water_level') === $key ? 'selected' : '' }}>{{ $level['label'] }}</option>
+                        @endforeach
+                    </select>
+                    <p class="text-[11px] text-slate-500 mt-1">Bandingkan dengan tubuh orang dewasa yang berdiri di genangan.</p>
+                </div>
+
+                <!-- 6. Upload Foto (Max 10MB) -->
                 <div>
                     <label for="photo" class="block font-semibold mb-1.5 text-slate-300 flex justify-between">
                         <span>Upload Foto Bukti *</span>
@@ -161,7 +174,7 @@
                     <p id="photoError" class="text-[11px] text-red-400 mt-1 hidden">⚠️ Ukuran file melebihi batas 10 MB! Silakan pilih foto lain.</p>
                 </div>
 
-                <!-- 6. Pengaduan -->
+                <!-- 7. Pengaduan -->
                 <div>
                     <label for="pengaduan" class="block font-semibold mb-1.5 text-slate-300">Pengaduan / Deskripsi Kondisi Banjir *</label>
                     <textarea name="pengaduan" id="pengaduan" rows="4" required
@@ -169,7 +182,7 @@
                         class="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-white focus:outline-none focus:border-red-500">{{ old('pengaduan') }}</textarea>
                 </div>
 
-                <!-- 7. Tombol Submit -->
+                <!-- 8. Tombol Submit -->
                 <div class="pt-3 border-t border-slate-800">
                     <button type="submit" id="btnSubmit"
                         class="w-full py-3 bg-red-600 hover:bg-red-700 text-white font-extrabold text-sm rounded-2xl shadow-lg transition cursor-pointer">

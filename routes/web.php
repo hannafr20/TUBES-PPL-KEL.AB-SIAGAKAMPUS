@@ -6,13 +6,16 @@ use App\Http\Controllers\BroadcastController;
 use App\Http\Controllers\EducationController;
 use App\Http\Controllers\EmergencyContactController;
 use App\Http\Controllers\InventoryController;
+use App\Http\Controllers\MapController;
 use App\Http\Controllers\ParkingController;
 use App\Http\Controllers\ParkingManagementController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ReportManagementController;
+use App\Http\Controllers\SarAssignmentController;
 use App\Http\Controllers\UserManagementController;
+use App\Http\Controllers\ZoneController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
@@ -52,6 +55,18 @@ Route::middleware('auth')->group(function () {
 
     // PBI 9: parkir.
     Route::get('/parkir', [ParkingController::class, 'index'])->name('parking.index');
+
+    // PBI 07: Manajemen Rute Evakuasi (semua pengguna yang login)
+    Route::prefix('rute-evakuasi')->name('evacuation.')->group(function () {
+        Route::get('/', [MapController::class, 'evacuationRoutes'])->name('index');
+        Route::get('/calculate', [MapController::class, 'route'])->name('calculate');
+    });
+
+    // PBI 08: Daftar Tugas Akun Petugas yang Di-assign (semua pengguna login)
+    Route::prefix('penugasan-saya')->name('assignments.')->group(function () {
+        Route::get('/', [SarAssignmentController::class, 'mine'])->name('mine');
+        Route::patch('/{assignment}/status', [SarAssignmentController::class, 'updateOwnStatus'])->name('mine.status');
+    });
 });
 
 // PBI 13: materi edukasi dan nomor darurat boleh dibaca semua pengunjung.
@@ -83,6 +98,31 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/analitik', [AnalyticsController::class, 'index'])->name('analytics.index');
     Route::get('/broadcast', [BroadcastController::class, 'index'])->name('broadcast.index');
     Route::post('/broadcast', [BroadcastController::class, 'store'])->name('broadcast.store');
+
+    // PBI 02: Manajemen Zona Banjir (khusus admin)
+    Route::prefix('zona-banjir')->name('zones.')->group(function () {
+        Route::get('/', [ZoneController::class, 'index'])->name('index');
+        Route::get('/export/csv', [ZoneController::class, 'exportCsv'])->name('export.csv');
+        Route::post('/', [ZoneController::class, 'store'])->name('store');
+        Route::put('/{zone}', [ZoneController::class, 'update'])->name('update');
+        Route::delete('/{zone}', [ZoneController::class, 'destroy'])->name('destroy');
+    });
+
+    // PBI 07: Pengelolaan Rute Evakuasi (khusus admin)
+    Route::prefix('rute-evakuasi')->name('evacuation.')->group(function () {
+        Route::post('/', [MapController::class, 'store'])->name('store');
+        Route::put('/{evacuationRoute}', [MapController::class, 'update'])->name('update');
+        Route::delete('/{evacuationRoute}', [MapController::class, 'destroy'])->name('destroy');
+    });
+
+    // PBI 08: Penugasan Tim Lapangan / SAR Assignment (khusus admin)
+    Route::prefix('penugasan')->name('assignments.')->group(function () {
+        Route::get('/', [SarAssignmentController::class, 'index'])->name('index');
+        Route::post('/', [SarAssignmentController::class, 'store'])->name('store');
+        Route::put('/{assignment}', [SarAssignmentController::class, 'update'])->name('update');
+        Route::patch('/{assignment}/status', [SarAssignmentController::class, 'updateStatus'])->name('status');
+        Route::delete('/{assignment}', [SarAssignmentController::class, 'destroy'])->name('destroy');
+    });
 });
 
 require __DIR__.'/auth.php';

@@ -18,6 +18,10 @@ return [
      'desc' => 'Kirim sinyal darurat beserta lokasimu.',
      'route' => 'sos.create', 'roles' => ['dosen', 'mahasiswa'], 'accent' => 'danger'],
 
+    ['group' => 'Pelaporan & Darurat', 'pbi' => 'PBI-08', 'label' => 'Penugasan Saya',
+     'desc' => 'Lihat dan perbarui tugas penanggulangan bencana Anda.',
+     'route' => 'assignments.mine', 'roles' => $semua],
+
     // --- Peta & Informasi ---
     ['group' => 'Peta & Informasi', 'pbi' => 'PBI-15', 'label' => 'Peta Interaktif',
      'desc' => 'Zona rawan, titik laporan, dan lokasi kumpul.',

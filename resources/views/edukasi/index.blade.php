@@ -8,31 +8,48 @@
 </head>
 <body class="bg-slate-950 text-slate-100 font-sans min-h-screen">
 
-    <!-- Navbar (Tanpa ketergantungan view.map untuk PBI 13) -->
+    ```blade
+    <!-- Navbar PBI 13 -->
     <nav class="bg-slate-900/90 backdrop-blur border-b border-slate-800 sticky top-0 z-30">
         <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-2.5">
                 <span class="px-2 py-0.5 text-[10px] font-bold uppercase bg-emerald-600 text-white rounded-full">PBI 13</span>
                 <div>
-                    <h1 class="font-extrabold text-sm sm:text-base text-white leading-tight">SiagaKampus · Pusat Edukasi Bencana</h1>
+                    <h1 class="font-extrabold text-sm sm:text-base text-white leading-tight">
+                        SiagaKampus · Pusat Edukasi Bencana
+                    </h1>
                     <p class="text-[11px] text-slate-400">
                         Akses: User (Mahasiswa/i), Admin, & Dosen
                         @auth
-                            · Login sebagai <span class="text-emerald-400 font-semibold">{{ auth()->user()->name }} ({{ auth()->user()->role ?? 'user' }})</span>
+                            · Login sebagai
+                            <span class="text-emerald-400 font-semibold">
+                                {{ auth()->user()->name }} ({{ auth()->user()->role ?? 'user' }})
+                            </span>
                         @endauth
                     </p>
                 </div>
             </div>
 
             <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+                <a href="{{ route('reports.create') }}"
+                   class="px-3 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white transition">
+                    🚨 Lapor Banjir (PBI 4)
+                </a>
+
+                <a href="{{ route('inventories.index') }}"
+                   class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white transition">
+                    🎒 Inventaris (PBI 12)
+                </a>
+            </div>
+        </div>
+    </nav>
+```
+            <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
                 <a href="{{ route('reports.create') }}" class="px-3 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white transition">
                     🚨 Lapor Banjir (PBI 4)
                 </a>
                 <a href="{{ route('inventories.index') }}" class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white transition">
                     🎒 Inventaris (PBI 12)
-                </a>
-                <a href="{{ route('map.index') }}" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
-                    🗺️ Peta Inventaris
                 </a>
             </div>
         </div>

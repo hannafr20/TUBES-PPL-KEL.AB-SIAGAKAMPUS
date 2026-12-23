@@ -16,8 +16,8 @@
                 <h1 class="font-extrabold text-sm sm:text-base text-white">SiagaKampus · LAPOR BANJIR</h1>
             </div>
             <div class="flex items-center gap-2 text-xs font-bold">
-                <a href="{{ route('map.index') }}" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
-                    🗺️ view.map
+                <a href="{{ route('dashboard') }}" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                    🏠 Dashboard
                 </a>
                 <a href="{{ route('inventories.index') }}" class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white transition">
                     🎒 Inventaris
@@ -94,7 +94,7 @@
                             <span>NIM (10 Digit Angka) *</span>
                             <span class="text-[10px] text-blue-400 font-mono">^[0-9]{10}$</span>
                         </label>
-                        <input type="text" name="nim" id="nim" value="{{ old('nim') }}" maxlength="10" pattern="[0-9]{10}"
+                        <input type="text" name="nim" id="nim" value="{{ old('nim', auth()->user()->nim ?? '') }}" maxlength="10" pattern="[0-9]{10}"
                             placeholder="Contoh: 1301213088" required
                             class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2.5 font-mono text-white focus:outline-none focus:border-red-500">
                         <p id="nimError" class="text-[11px] text-red-400 mt-1 hidden">⚠️ NIM harus tepat 10 digit angka!</p>

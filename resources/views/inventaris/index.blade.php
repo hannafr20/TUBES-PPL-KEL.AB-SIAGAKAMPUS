@@ -13,10 +13,6 @@
 </head>
 <body class="bg-light">
 
-@php
-    $isAdminOrDosen = auth()->check() && in_array(strtolower(auth()->user()->role ?? ''), ['admin', 'dosen']);
-@endphp
-
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm mb-4">
     <div class="container">
         <a class="navbar-brand fw-bold" href="{{ route('inventories.index') }}">🎒 Inventaris Bencana Tel-U (PBI 12)</a>
@@ -233,11 +229,11 @@
                             </div>
                             <div class="mb-2">
                                 <label class="form-label fw-semibold">Nama *</label>
-                                <input type="text" name="nama" class="form-control" value="{{ auth()->user()->name ?? '' }}" required>
+                                <input type="text" name="nama" class="form-control" value="{{ old('nama', auth()->user()->name ?? '') }}" required>
                             </div>
                             <div class="mb-2">
                                 <label class="form-label fw-semibold">NIM (10 Digit Tel-U) *</label>
-                                <input type="text" name="nim" pattern="[0-9]{10}" maxlength="10" class="form-control" placeholder="1301213088" required>
+                                <input type="text" name="nim" pattern="[0-9]{10}" maxlength="10" class="form-control" value="{{ old('nim', auth()->user()->nim ?? '') }}" placeholder="1301213088" required>
                             </div>
                             <div class="mb-2">
                                 <label class="form-label fw-semibold">Alasan Pemakaian *</label>
@@ -245,7 +241,7 @@
                             </div>
                             <div class="mb-2">
                                 <label class="form-label fw-semibold">Foto Atribut (Max 10MB) *</label>
-                                <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" class="form-control" required>
+                                <input type="file" name="photo" accept="image/jpeg,image/png,image/jpeg,image/webp" class="form-control" required>
                             </div>
                         </div>
                         <div class="modal-footer">

@@ -6,6 +6,7 @@ use App\Http\Controllers\BroadcastController;
 use App\Http\Controllers\EducationController;
 use App\Http\Controllers\EmergencyContactController;
 use App\Http\Controllers\InventoryController;
+use App\Http\Controllers\MapController;
 use App\Http\Controllers\ParkingController;
 use App\Http\Controllers\ParkingManagementController;
 use App\Http\Controllers\ProfileController;
@@ -53,6 +54,12 @@ Route::middleware('auth')->group(function () {
 
     // PBI 9: parkir.
     Route::get('/parkir', [ParkingController::class, 'index'])->name('parking.index');
+
+    // PBI 07: Manajemen Rute Evakuasi (semua pengguna yang login)
+    Route::prefix('rute-evakuasi')->name('evacuation.')->group(function () {
+        Route::get('/', [MapController::class, 'evacuationRoutes'])->name('index');
+        Route::get('/calculate', [MapController::class, 'route'])->name('calculate');
+    });
 });
 
 // PBI 13: materi edukasi dan nomor darurat boleh dibaca semua pengunjung.
@@ -92,6 +99,13 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         Route::post('/', [ZoneController::class, 'store'])->name('store');
         Route::put('/{zone}', [ZoneController::class, 'update'])->name('update');
         Route::delete('/{zone}', [ZoneController::class, 'destroy'])->name('destroy');
+    });
+
+    // PBI 07: Pengelolaan Rute Evakuasi (khusus admin)
+    Route::prefix('rute-evakuasi')->name('evacuation.')->group(function () {
+        Route::post('/', [MapController::class, 'store'])->name('store');
+        Route::put('/{evacuationRoute}', [MapController::class, 'update'])->name('update');
+        Route::delete('/{evacuationRoute}', [MapController::class, 'destroy'])->name('destroy');
     });
 });
 

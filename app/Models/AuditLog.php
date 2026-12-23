@@ -121,10 +121,8 @@ class AuditLog extends Model
     {
         $ip = (string) $this->ip_address;
 
-        if (filter_var($ip, FILTER_VALIDATE_IPV4)) {
-            [$a, $b] = explode('.', $ip);
-
-            return "{$a}.{$b}.*.*";
+        if (preg_match('/^(\d{1,3})\.(\d{1,3})\.\d{1,3}\.\d{1,3}$/', $ip, $m)) {
+            return "{$m[1]}.{$m[2]}.*.*";
         }
 
         if (str_contains($ip, ':')) {

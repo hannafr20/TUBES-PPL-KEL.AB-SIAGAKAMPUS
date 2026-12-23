@@ -13,6 +13,7 @@ use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ReportManagementController;
 use App\Http\Controllers\UserManagementController;
+use App\Http\Controllers\ZoneController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
@@ -83,6 +84,15 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/analitik', [AnalyticsController::class, 'index'])->name('analytics.index');
     Route::get('/broadcast', [BroadcastController::class, 'index'])->name('broadcast.index');
     Route::post('/broadcast', [BroadcastController::class, 'store'])->name('broadcast.store');
+
+    // PBI 02: Manajemen Zona Banjir (khusus admin)
+    Route::prefix('zona-banjir')->name('zones.')->group(function () {
+        Route::get('/', [ZoneController::class, 'index'])->name('index');
+        Route::get('/export/csv', [ZoneController::class, 'exportCsv'])->name('export.csv');
+        Route::post('/', [ZoneController::class, 'store'])->name('store');
+        Route::put('/{zone}', [ZoneController::class, 'update'])->name('update');
+        Route::delete('/{zone}', [ZoneController::class, 'destroy'])->name('destroy');
+    });
 });
 
 require __DIR__.'/auth.php';

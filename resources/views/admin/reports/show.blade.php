@@ -64,14 +64,14 @@
                                 <div class="flex items-end justify-between">
                                     <div>
                                         <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Ketinggian air</p>
-                                        <p class="text-2xl font-bold text-slate-800">{{ $report->water_depth_cm ?? 0 }} <span class="text-base font-medium text-slate-500">cm</span></p>
+                                        <p class="text-xl font-bold text-slate-800">{{ $report->depthLabel() }}</p>
                                     </div>
                                     <span class="text-sm font-semibold {{ $water['text'] }}">{{ $water['label'] }}</span>
                                 </div>
                                 <div class="mt-3 h-2.5 overflow-hidden rounded-full bg-slate-200">
                                     <div class="h-full rounded-full {{ $water['bar'] }}" style="width: {{ $water['percent'] }}%"></div>
                                 </div>
-                                <div class="mt-1 flex justify-between text-[11px] text-slate-400"><span>0</span><span>30</span><span>60</span><span>100+ cm</span></div>
+                                <div class="mt-1 flex justify-between text-[11px] text-slate-400"><span>Mata kaki</span><span>Betis</span><span>Lutut</span><span>Pinggang+</span></div>
                             </div>
 
                             <div class="grid gap-4 sm:grid-cols-2">

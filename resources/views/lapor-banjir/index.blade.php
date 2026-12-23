@@ -1,8 +1,31 @@
-<x-app-layout>
-    <x-slot name="header">
-        <div>
-            <p class="text-xs font-semibold uppercase tracking-wider text-teal-600">Pelaporan & Darurat</p>
-            <h2 class="text-xl font-bold text-slate-800">Lapor Banjir</h2>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LAPOR BANJIR - SiagaKampus Tel-U</title>
+    @vite(['resources/css/app.css'])
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen">
+
+    <!-- Navbar -->
+    <nav class="bg-slate-900/90 backdrop-blur border-b border-slate-800 sticky top-0 z-30">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+                <span class="px-2 py-0.5 text-[10px] font-bold uppercase bg-red-600 text-white rounded-full">PBI 4</span>
+                <h1 class="font-extrabold text-sm sm:text-base text-white">SiagaKampus · LAPOR BANJIR</h1>
+            </div>
+            <div class="flex items-center gap-2 text-xs font-bold">
+                <a href="{{ route('dashboard') }}" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                    🏠 Dashboard
+                </a>
+                <a href="{{ route('inventories.index') }}" class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white transition">
+                    🎒 Inventaris
+                </a>
+                <a href="{{ route('edukasi.index') }}" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white transition">
+                    📚 Edukasi
+                </a>
+            </div>
         </div>
     </x-slot>
 
@@ -100,28 +123,47 @@
                         <input type="hidden" name="longitude" id="longitude" value="107.6302">
                     </div>
 
-                    <div>
-                        <label for="photo" class="block text-sm font-semibold text-slate-700">Upload Foto Bukti (JPG/PNG/WEBP, maks. 10 MB) *</label>
-                        <input type="file" name="photo" id="photo" accept="image/jpeg,image/png,image/jpg,image/webp" required
-                               class="mt-1 block w-full rounded-xl border border-slate-300 bg-slate-50 p-1.5 text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-teal-600 file:px-4 file:py-2 file:text-xs file:font-semibold file:text-white hover:file:bg-teal-700">
-                        <p id="photoError" class="mt-1 hidden text-xs text-rose-600">Ukuran file melebihi batas 10 MB.</p>
-                    </div>
+                                <!-- 5. Perkiraan tinggi air (patokan visual, bukan sentimeter) -->
+                <div>
+                    <label for="water_level" class="block font-semibold mb-1.5 text-slate-300">Perkiraan Tinggi Air *</label>
+                    <select name="water_level" id="water_level" required
+                        class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-red-500">
+                        <option value="" disabled {{ old('water_level') ? '' : 'selected' }}>Pilih patokan tinggi air…</option>
+                        @foreach (\App\Models\Report::WATER_LEVELS as $key => $level)
+                            <option value="{{ $key }}" {{ old('water_level') === $key ? 'selected' : '' }}>{{ $level['label'] }}</option>
+                        @endforeach
+                    </select>
+                    <p class="text-[11px] text-slate-500 mt-1">Bandingkan dengan tubuh orang dewasa yang berdiri di genangan.</p>
+                </div>
 
-                    <div>
-                        <label for="pengaduan" class="block text-sm font-semibold text-slate-700">Deskripsi Kondisi Banjir *</label>
-                        <textarea name="pengaduan" id="pengaduan" rows="4" required
-                                  placeholder="Jelaskan kondisi genangan air, estimasi ketinggian, atau pihak yang membutuhkan bantuan..."
-                                  class="mt-1 block w-full rounded-xl border-slate-300 text-sm shadow-sm focus:border-teal-500 focus:ring-teal-500">{{ old('pengaduan') }}</textarea>
-                    </div>
+                <!-- 6. Upload Foto (Max 10MB) -->
+                <div>
+                    <label for="photo" class="block font-semibold mb-1.5 text-slate-300 flex justify-between">
+                        <span>Upload Foto Bukti *</span>
+                        <span class="text-[10px] text-amber-400">Format JPG/PNG/WEBP · Maksimal 10 MB</span>
+                    </label>
+                    <input type="file" name="photo" id="photo" accept="image/jpeg,image/png,image/jpg,image/webp" required
+                        class="w-full text-xs text-slate-400 bg-slate-800 border border-slate-700 rounded-xl p-1.5 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-red-600 file:text-white hover:file:bg-red-700 cursor-pointer">
+                    <p id="photoError" class="text-[11px] text-red-400 mt-1 hidden">⚠️ Ukuran file melebihi batas 10 MB! Silakan pilih foto lain.</p>
+                </div>
 
-                    <div class="pt-2">
-                        <button type="submit" id="btnSubmit"
-                                class="w-full rounded-xl bg-teal-600 px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-teal-700 sm:w-auto">
-                            Kirim Laporan Banjir
-                        </button>
-                    </div>
-                </form>
-            </section>
+                <!-- 7. Pengaduan -->
+                <div>
+                    <label for="pengaduan" class="block font-semibold mb-1.5 text-slate-300">Pengaduan / Deskripsi Kondisi Banjir *</label>
+                    <textarea name="pengaduan" id="pengaduan" rows="4" required
+                        placeholder="Jelaskan kondisi genangan air, estimasi ketinggian, atau kendaraan/mahasiswa yang membutuhkan bantuan..."
+                        class="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-white focus:outline-none focus:border-red-500">{{ old('pengaduan') }}</textarea>
+                </div>
+
+                <!-- 8. Tombol Submit -->
+                <div class="pt-3 border-t border-slate-800">
+                    <button type="submit" id="btnSubmit"
+                        class="w-full py-3 bg-red-600 hover:bg-red-700 text-white font-extrabold text-sm rounded-2xl shadow-lg transition cursor-pointer">
+                        🚨 Submit Laporan Banjir
+                    </button>
+                </div>
+            </form>
+        </div>
 
             @if (isset($myReports) && $myReports->isNotEmpty())
                 <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">

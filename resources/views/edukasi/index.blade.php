@@ -1,8 +1,57 @@
-<x-app-layout>
-    <x-slot name="header">
-        <div>
-            <p class="text-xs font-semibold uppercase tracking-wider text-teal-600">Peta & Informasi</p>
-            <h2 class="text-xl font-bold text-slate-800">Pusat Edukasi & SOP Bencana</h2>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edukasi Bencana & Pertolongan Pertama (PBI 13) - SiagaKampus</title>
+    @vite(['resources/css/app.css'])
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen">
+
+    ```blade
+    <!-- Navbar PBI 13 -->
+    <nav class="bg-slate-900/90 backdrop-blur border-b border-slate-800 sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+                <span class="px-2 py-0.5 text-[10px] font-bold uppercase bg-emerald-600 text-white rounded-full">PBI 13</span>
+                <div>
+                    <h1 class="font-extrabold text-sm sm:text-base text-white leading-tight">
+                        SiagaKampus · Pusat Edukasi Bencana
+                    </h1>
+                    <p class="text-[11px] text-slate-400">
+                        Akses: User (Mahasiswa/i), Admin, & Dosen
+                        @auth
+                            · Login sebagai
+                            <span class="text-emerald-400 font-semibold">
+                                {{ auth()->user()->name }} ({{ auth()->user()->role ?? 'user' }})
+                            </span>
+                        @endauth
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+                <a href="{{ route('reports.create') }}"
+                   class="px-3 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white transition">
+                    🚨 Lapor Banjir (PBI 4)
+                </a>
+
+                <a href="{{ route('inventories.index') }}"
+                   class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white transition">
+                    🎒 Inventaris (PBI 12)
+                </a>
+            </div>
+        </div>
+    </nav>
+```
+            <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+                <a href="{{ route('reports.create') }}" class="px-3 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white transition">
+                    🚨 Lapor Banjir (PBI 4)
+                </a>
+                <a href="{{ route('inventories.index') }}" class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white transition">
+                    🎒 Inventaris (PBI 12)
+                </a>
+            </div>
         </div>
     </x-slot>
 

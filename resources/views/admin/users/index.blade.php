@@ -98,6 +98,21 @@
                                         </button>
                                     </form>
                                 </td>
+                                <td class="p-3">
+                                    <div class="flex items-center gap-3">
+                                        <a href="{{ route('admin.users.edit', $user) }}" class="text-indigo-600 hover:underline">Edit</a>
+                                        @if ($user->is(auth()->user()))
+                                            <span class="text-xs text-gray-400">Akun Anda</span>
+                                        @else
+                                            <form method="POST" action="{{ route('admin.users.destroy', $user) }}"
+                                                  onsubmit="return confirm('Hapus akun ini? Akun tidak dapat login lagi.')">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button class="text-red-600 hover:underline">Hapus</button>
+                                            </form>
+                                        @endif
+                                    </div>
+                                </td>
                             </tr>
                         @empty
                             <tr>

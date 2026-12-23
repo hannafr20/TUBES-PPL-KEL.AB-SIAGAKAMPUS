@@ -89,7 +89,7 @@
                                 <th class="px-5 py-3">Waktu</th>
                                 <th class="px-5 py-3">Pengguna</th>
                                 <th class="px-5 py-3">Aksi</th>
-                                <th class="px-5 py-3">IP Address</th>
+                                <th class="px-5 py-3">IP Address (disamarkan)</th>
                                 <th class="px-5 py-3">Perangkat</th>
                             </tr>
                         </thead>
@@ -111,21 +111,14 @@
                                     </td>
                                     <td class="max-w-md px-5 py-4">
                                         <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset {{ $cat['badge'] }}">{{ $cat['label'] }}</span>
-                                        <span class="ml-1 font-mono text-xs text-slate-500">{{ $log->action }}</span>
+                                        <span class="ml-1 font-semibold text-slate-700" title="{{ $log->action }}">{{ $log->actionLabel() }}</span>
                                         @if ($log->description)
                                             <p class="mt-1 text-slate-600">{{ $log->description }}</p>
                                         @endif
                                     </td>
-                                    <td class="whitespace-nowrap px-5 py-4 font-mono text-xs text-slate-600">{{ $log->ip_address ?: '—' }}</td>
+                                    <td class="whitespace-nowrap px-5 py-4 font-mono text-xs text-slate-600">{{ $log->maskedIp() }}</td>
                                     <td class="px-5 py-4">
-                                        @if ($log->user_agent)
-                                            <details class="group text-xs">
-                                                <summary class="cursor-pointer list-none font-semibold text-teal-600 hover:underline">Lihat detail</summary>
-                                                <p class="mt-1 max-w-xs break-words font-mono text-[11px] text-slate-500">{{ $log->user_agent }}</p>
-                                            </details>
-                                        @else
-                                            <span class="text-slate-300">—</span>
-                                        @endif
+                                        <span class="text-xs text-slate-600">{{ $log->deviceLabel() }}</span>
                                     </td>
                                 </tr>
                             @empty
@@ -148,7 +141,7 @@
 
             <p class="flex items-center gap-2 text-xs text-slate-400">
                 <i data-lucide="shield-check" class="h-4 w-4"></i>
-                Log audit tidak dapat diubah atau dihapus dari antarmuka ini.
+                Log audit tidak dapat diubah atau dihapus dari antarmuka ini. IP address ditampilkan sebagian dan informasi perangkat diringkas untuk melindungi privasi.
             </p>
         </div>
     </div>

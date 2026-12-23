@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\UpdateUserProfileRequest;
 use App\Http\Requests\UpdateUserRequest;
 use App\Models\User;
 use App\Services\AuditLogger;
@@ -49,5 +50,51 @@ class UserManagementController extends Controller
         );
 
         return back()->with('success', "Role {$user->name} diubah menjadi {$request->validated('role')}.");
+    }
+
+    public function edit(User $user): View
+    {
+        return view('admin.users.edit', compact('user'));
+    }
+
+    /** Ubah data dasar akun (nama dan email). Peran diubah lewat update(). */
+    public function updateProfile(UpdateUserProfileRequest $request, User $user): RedirectResponse
+    {
+        $old = $user->only(['name', 'email']);
+
+        $user->update($request->validated());
+
+        if ($user->wasChanged(['name', 'email'])) {
+            AuditLogger::log('user.updated', $this->profileChangeMessage($old, $user));
+        }
+
+        return redirect()
+            ->route('admin.users.index')
+            ->with('success', "Data akun {$user->name} berhasil diperbarui.");
+    }
+
+    /** Hapus akun (soft delete). Akun yang sedang dipakai tidak boleh dihapus. */
+    public function destroy(Request $request, User $user): RedirectResponse
+    {
+        if ($user->is($request->user())) {
+            return back()->with('error', 'Kamu tidak bisa menghapus akunmu sendiri.');
+        }
+
+        $user->delete();
+
+        AuditLogger::log('user.deleted', "Akun {$user->name} ({$user->email}) dihapus (soft delete)");
+
+        return redirect()
+            ->route('admin.users.index')
+            ->with('success', "Akun {$user->name} berhasil dihapus.");
+    }
+
+    private function profileChangeMessage(array $old, User $user): string
+    {
+        $changes = collect(['name' => 'nama', 'email' => 'email'])
+            ->filter(fn (string $label, string $field) => $old[$field] !== $user->{$field})
+            ->map(fn (string $label, string $field) => "{$label} '{$old[$field]}' menjadi '{$user->{$field}}'");
+
+        return "Data akun #{$user->id} diubah: " . $changes->implode(', ');
     }
 }

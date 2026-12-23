@@ -4,16 +4,16 @@ namespace App\Http\Controllers;
 
 use App\Models\Report;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Throwable;
 
 class ReportController extends Controller
 {
-    /**
-     * Menampilkan interface baru: LAPOR BANJIR (User/Mahasiswa, Dosen, Admin)
-     */
-    public function create()
+    public function create(Request $request)
     {
-        $myReports = Report::when(Auth::check(), fn ($q) => $q->where('user_id', Auth::id()))
+        $myReports = Report::query()
+            ->where('user_id', $request->user()->id)
             ->latest()
             ->take(5)
             ->get();
@@ -21,45 +21,56 @@ class ReportController extends Controller
         return view('lapor-banjir.index', compact('myReports'));
     }
 
-    /**
-     * Menyimpan laporan banjir dari interface LAPOR BANJIR
-     */
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'nama'          => 'required|string|max:100',
-            'nim'           => ['required', 'regex:/^[0-9]{10}$/'],
-            'jurusan'       => 'required|string|max:100',
-            'lokasi'        => 'required|string|max:150',
-            'location_type' => 'required|in:gedung,taman,lapangan',
-            'latitude'      => 'nullable|numeric',
-            'longitude'     => 'nullable|numeric',
-            'photo'         => 'required|image|mimes:jpeg,png,jpg,webp|max:10240', // Max 10MB
-            'pengaduan'     => 'required|string|min:10',
+            'nama' => ['required', 'string', 'max:100'],
+            'nim' => ['required', 'regex:/^[0-9]{10}$/'],
+            'jurusan' => ['required', 'string', 'max:100'],
+            'lokasi' => ['required', 'string', 'max:150'],
+            'location_type' => ['required', 'in:gedung,taman,lapangan'],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
+            'photo' => ['required', 'image', 'mimes:jpeg,png,jpg,webp', 'max:10240'],
+            'water_level' => ['required', 'in:' . implode(',', Report::waterLevelKeys())],
+            'pengaduan' => ['required', 'string', 'min:10', 'max:5000'],
         ], [
-            'nim.regex'   => 'NIM harus tepat 10 digit angka resmi Telkom University (contoh: 1301213088).',
-            'photo.max'   => 'Ukuran foto maksimal adalah 10 MB!',
-            'photo.image' => 'File yang diunggah harus berupa gambar (JPG, PNG, atau WEBP).',
+            'nim.regex' => 'NIM harus terdiri dari tepat 10 digit angka.',
+            'photo.required' => 'Foto bukti wajib diunggah.',
+            'photo.max' => 'Ukuran foto maksimal 10 MB.',
+            'water_level.required' => 'Pilih perkiraan tinggi air (patokan tubuh).',
+            'water_level.in' => 'Perkiraan tinggi air tidak valid.',
         ]);
 
-        // Simpan foto ke storage/app/public/reports
         $photoPath = $request->file('photo')->store('reports', 'public');
 
-        // Simpan ke tabel reports (latitude & longitude diberi fallback agar kolom DB tetap terisi)
-        Report::create([
-            'user_id'        => Auth::id(),
-            'nama'           => $validated['nama'],
-            'nim'            => $validated['nim'],
-            'jurusan'        => $validated['jurusan'],
-            'lokasi'         => $validated['lokasi'],
-            'location_type'  => $validated['location_type'],
-            'latitude'       => $request->input('latitude', -6.9733000),
-            'longitude'      => $request->input('longitude', 107.6305000),
-            'photo_path'     => $photoPath,
-            'pengaduan'      => $validated['pengaduan'],
-            'water_depth_cm' => 30,
-            'status'         => 'pending',
-        ]);
+        try {
+            $report = DB::transaction(fn () => Report::create([
+                'user_id' => $request->user()->id,
+                'nama' => $validated['nama'],
+                'nim' => $validated['nim'],
+                'jurusan' => $validated['jurusan'],
+                'lokasi' => $validated['lokasi'],
+                'location_type' => $validated['location_type'],
+                'latitude' => $validated['latitude'] ?? null,
+                'longitude' => $validated['longitude'] ?? null,
+                'photo_path' => $photoPath,
+                'pengaduan' => $validated['pengaduan'],
+                'water_depth_cm' => Report::depthFromLevel($validated['water_level']),
+                'status' => Report::STATUS_PENDING,
+            ]));
+        } catch (Throwable $exception) {
+            Storage::disk('public')->delete($photoPath);
+            throw $exception;
+        }
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Laporan banjir berhasil dikirim.',
+                'data' => $report,
+            ], 201);
+        }
 
         return redirect()->route('reports.create')
             ->with('success', 'Laporan banjir berhasil dikirim! Terima kasih atas laporannya.');

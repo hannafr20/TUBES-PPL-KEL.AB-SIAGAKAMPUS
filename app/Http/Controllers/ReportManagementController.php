@@ -4,70 +4,98 @@ namespace App\Http\Controllers;
 
 use App\Models\Report;
 use App\Services\AuditLogger;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Illuminate\View\View;
 
 /**
- * PBI-05 (TPA-22): Manajemen & Verifikasi Laporan Banjir. Khusus role admin (dijaga di routes).
+ * PBI-05 (TPA-22): Manajemen & Verifikasi Laporan Banjir.
+ * Khusus role admin (dijaga middleware di routes).
  */
 class ReportManagementController extends Controller
 {
-    public function index(Request $request)
+    private const PER_PAGE = 10;
+
+    public function index(Request $request): View
     {
         $search = trim((string) $request->query('q', ''));
-        $status = (string) $request->query('status', 'all');
-        if ($status !== 'all' && ! in_array($status, Report::statusKeys(), true)) {
-            $status = 'all';
-        }
+        $status = $this->resolveStatus($request->query('status'));
 
-        $query = Report::query()->with('user:id,name');
+        $reports = Report::query()
+            ->with('user:id,name')
+            ->search($search)
+            ->ofStatus($status)
+            ->latest()
+            ->paginate(self::PER_PAGE)
+            ->withQueryString();
 
-        if ($search !== '') {
-            $query->where(function ($q) use ($search) {
-                $like = '%' . $search . '%';
-                $q->where('nama', 'like', $like)
-                    ->orWhere('nim', 'like', $like)
-                    ->orWhere('lokasi', 'like', $like)
-                    ->orWhere('pengaduan', 'like', $like)
-                    ->orWhereHas('user', fn ($u) => $u->where('name', 'like', $like));
-            });
-        }
-
-        if ($status !== 'all') {
-            $query->where('status', $status);
-        }
-
-        $reports = $query->latest()->paginate(10)->withQueryString();
-
-        // Hitungan per status (satu query).
-        $counts = Report::query()
-            ->selectRaw('status, COUNT(*) as total')
-            ->groupBy('status')
-            ->pluck('total', 'status')
-            ->all();
-
-        $stats = ['all' => array_sum($counts)];
-        foreach (Report::statusKeys() as $key) {
-            $stats[$key] = (int) ($counts[$key] ?? 0);
-        }
-
-        return view('admin.reports.index', compact('reports', 'stats', 'search', 'status'));
+        return view('admin.reports.index', [
+            'reports' => $reports,
+            'stats'   => Report::statusCounts(),
+            'search'  => $search,
+            'status'  => $status,
+        ]);
     }
 
-    public function show(Report $report)
+    public function show(Report $report): View
     {
         $report->load(['user:id,name,email', 'reviewer:id,name']);
 
         return view('admin.reports.show', compact('report'));
     }
 
-    public function updateStatus(Request $request, Report $report)
+    public function updateStatus(Request $request, Report $report): RedirectResponse
     {
-        $data = $request->validate([
+        $data = $this->validateStatus($request);
+
+        $old = $report->status;
+        $new = $data['status'];
+
+        $report->update($this->statusPayload($new, $data['rejection_reason'] ?? null));
+
+        $this->audit('report.status_updated', $this->statusChangeMessage($report, $old, $new, $data['rejection_reason'] ?? null));
+
+        return redirect()
+            ->route('admin.reports.show', $report)
+            ->with('success', "Status laporan #{$report->id} berhasil diperbarui menjadi {$report->statusMeta()['label']}.");
+    }
+
+    public function destroy(Report $report): RedirectResponse
+    {
+        $id = $report->id;
+        $lokasi = $report->lokasi;
+        $softDeletes = $this->usesSoftDeletes($report);
+
+        // Soft delete: foto dipertahankan agar bisa dipulihkan. Hard delete: bersihkan foto.
+        if (! $softDeletes) {
+            $this->deletePhoto($report);
+        }
+
+        $report->delete();
+
+        $this->audit('report.deleted', "Laporan #{$id} ({$lokasi}) dihapus" . ($softDeletes ? ' (soft delete)' : ''));
+
+        return redirect()
+            ->route('admin.reports.index')
+            ->with('success', "Laporan #{$id} berhasil dihapus.");
+    }
+
+    /** Status dari query string; nilai tidak dikenal atau kosong menjadi 'all'. */
+    private function resolveStatus(mixed $status): string
+    {
+        return in_array($status, Report::statusKeys(), true) ? $status : 'all';
+    }
+
+    /** @return array{status: string, rejection_reason?: string|null} */
+    private function validateStatus(Request $request): array
+    {
+        return $request->validate([
             'status'           => ['required', Rule::in(Report::statusKeys())],
             'rejection_reason' => ['nullable', 'required_if:status,rejected', 'string', 'max:500'],
         ], [
@@ -75,56 +103,58 @@ class ReportManagementController extends Controller
             'status.in'                    => 'Status tidak valid.',
             'rejection_reason.required_if' => 'Alasan penolakan wajib diisi bila laporan ditolak.',
         ]);
-
-        $old = $report->status;
-        $new = $data['status'];
-
-        $payload = ['status' => $new];
-        if (Schema::hasColumn('reports', 'rejection_reason')) {
-            $payload['rejection_reason'] = $new === Report::STATUS_REJECTED ? $data['rejection_reason'] : null;
-        }
-        if (Schema::hasColumn('reports', 'reviewed_by')) {
-            $payload['reviewed_by'] = Auth::id();
-        }
-        if (Schema::hasColumn('reports', 'reviewed_at')) {
-            $payload['reviewed_at'] = now();
-        }
-
-        $report->update($payload);
-
-        AuditLogger::record(
-            'report.status_updated',
-            "Laporan #{$report->id} ({$report->lokasi}) diubah dari '{$old}' menjadi '{$new}'"
-            . ($new === Report::STATUS_REJECTED ? ". Alasan: {$data['rejection_reason']}" : '')
-        );
-
-        return redirect()
-            ->route('admin.reports.show', $report)
-            ->with('success', 'Status laporan #' . $report->id . ' berhasil diperbarui menjadi ' . $report->statusMeta()['label'] . '.');
     }
 
-    public function destroy(Report $report)
+    /**
+     * Data yang disimpan saat status berubah. Kolom opsional hanya ikut
+     * bila memang ada di tabel (aman bila skema proyek berbeda).
+     */
+    private function statusPayload(string $status, ?string $reason): array
     {
-        $id = $report->id;
-        $lokasi = $report->lokasi;
-        $usesSoftDeletes = in_array(\Illuminate\Database\Eloquent\SoftDeletes::class, class_uses_recursive($report), true);
+        $optional = [
+            'rejection_reason' => $status === Report::STATUS_REJECTED ? $reason : null,
+            'reviewed_by'      => Auth::id(),
+            'reviewed_at'      => now(),
+        ];
 
-        // Soft delete: foto dipertahankan agar bisa dipulihkan. Hard delete: bersihkan foto.
-        if (! $usesSoftDeletes && filled($report->photo_path)) {
-            try {
-                Storage::disk('public')->delete($report->photo_path);
-            } catch (\Throwable $e) {
-                // abaikan, penghapusan data tetap dilanjutkan
-            }
+        $existing = array_flip(Schema::getColumnListing('reports'));
+
+        return ['status' => $status] + array_intersect_key($optional, $existing);
+    }
+
+    private function statusChangeMessage(Report $report, string $old, string $new, ?string $reason): string
+    {
+        $message = "Laporan #{$report->id} ({$report->lokasi}) diubah dari '{$old}' menjadi '{$new}'";
+
+        return $new === Report::STATUS_REJECTED ? "{$message}. Alasan: {$reason}" : $message;
+    }
+
+    private function usesSoftDeletes(Report $report): bool
+    {
+        return in_array(SoftDeletes::class, class_uses_recursive($report), true);
+    }
+
+    private function deletePhoto(Report $report): void
+    {
+        if (blank($report->photo_path)) {
+            return;
         }
 
-        $report->delete();
+        try {
+            Storage::disk('public')->delete($report->photo_path);
+        } catch (\Throwable $e) {
+            // abaikan: penghapusan data tetap dilanjutkan
+        }
+    }
 
-        AuditLogger::record('report.deleted', "Laporan #{$id} ({$lokasi}) dihapus" . ($usesSoftDeletes ? ' (soft delete)' : ''));
+    /** Pencatatan audit trail (PBI-10); dilewati bila helper belum tersedia. */
+    private function audit(string $action, string $description): void
+    {
+        if (! class_exists(AuditLogger::class)) {
+            return;
+        }
 
-        return redirect()
-            ->route('admin.reports.index')
-            ->with('success', "Laporan #{$id} berhasil dihapus.");
+        AuditLogger::record($action, $description);
     }
 
     public function export(): StreamedResponse

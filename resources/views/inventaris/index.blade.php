@@ -17,6 +17,15 @@
 
     <div class="py-8">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm mb-4">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="{{ route('inventories.index') }}">🎒 Inventaris Bencana Tel-U (PBI 12)</a>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ route('reports.create') }}" class="btn btn-danger btn-sm fw-semibold">🚨 Lapor Banjir (PBI 4)</a>
+            <a href="{{ route('edukasi.index') }}" class="btn btn-success btn-sm fw-semibold">📚 Edukasi (PBI 13)</a>
+        </div>
+    </div>
+</nav>
 
             @if (session('success'))
                 <div role="status" class="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
@@ -204,58 +213,46 @@
                         </div>
                     @endif
 
-                    {{-- Alpine Modal Form Pemakaian --}}
-                    @auth
-                        <div x-show="modalOpen" x-cloak
-                             class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm"
-                             @keydown.escape.window="modalOpen = false">
-                            <div @click.outside="modalOpen = false" class="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
-                                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                                    <h5 class="text-base font-bold text-slate-800">Form Pemakaian — {{ $inventory->lokasi }}</h5>
-                                    <button type="button" @click="modalOpen = false" class="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Tutup">
-                                        <i data-lucide="x" class="h-4 w-4"></i>
-                                    </button>
-                                </div>
-
-                                <form action="{{ route('inventories.usage.store', $inventory->id) }}" method="POST" enctype="multipart/form-data" class="mt-4 space-y-3">
-                                    @csrf
-                                    <div>
-                                        <label class="block text-xs font-semibold text-slate-700">Atribut yang Diambil *</label>
-                                        <select name="inventory_item_id" required class="mt-1 block w-full rounded-xl border-slate-300 text-sm focus:border-teal-500 focus:ring-teal-500">
-                                            @foreach ($inventory->items as $item)
-                                                <option value="{{ $item->id }}" @disabled($item->jumlah == 0)>
-                                                    {{ $item->atribut }} (Stok: {{ $item->jumlah }})
-                                                </option>
-                                            @endforeach
-                                        </select>
-                                    </div>
-                                    <div class="grid grid-cols-2 gap-3">
-                                        <div>
-                                            <label class="block text-xs font-semibold text-slate-700">Jumlah Diambil *</label>
-                                            <input type="number" name="jumlah_diambil" min="1" value="1" required class="mt-1 block w-full rounded-xl border-slate-300 text-sm focus:border-teal-500 focus:ring-teal-500">
-                                        </div>
-                                        <div>
-                                            <label class="block text-xs font-semibold text-slate-700">NIM (10 Digit) *</label>
-                                            <input type="text" name="nim" pattern="[0-9]{10}" maxlength="10" placeholder="1301213088" required class="mt-1 block w-full rounded-xl border-slate-300 font-mono text-sm focus:border-teal-500 focus:ring-teal-500">
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <label class="block text-xs font-semibold text-slate-700">Nama *</label>
-                                        <input type="text" name="nama" value="{{ auth()->user()->name ?? '' }}" required class="mt-1 block w-full rounded-xl border-slate-300 text-sm focus:border-teal-500 focus:ring-teal-500">
-                                    </div>
-                                    <div>
-                                        <label class="block text-xs font-semibold text-slate-700">Alasan Pemakaian *</label>
-                                        <textarea name="alasan" rows="2" required placeholder="Contoh: Evakuasi banjir di sekitar gedung..." class="mt-1 block w-full rounded-xl border-slate-300 text-sm focus:border-teal-500 focus:ring-teal-500"></textarea>
-                                    </div>
-                                    <div>
-                                        <label class="block text-xs font-semibold text-slate-700">Foto Bukti (Max 10 MB) *</label>
-                                        <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required class="mt-1 block w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-teal-50 file:px-3 file:py-2 file:font-semibold file:text-teal-700">
-                                    </div>
-                                    <div class="flex justify-end gap-2 pt-3">
-                                        <button type="button" @click="modalOpen = false" class="rounded-xl bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-200">Batal</button>
-                                        <button type="submit" class="rounded-xl bg-amber-500 px-4 py-2 text-sm font-bold text-white hover:bg-amber-600">Kirim & Ambil</button>
-                                    </div>
-                                </form>
+        {{-- MODAL FORM PEMAKAIAN --}}
+        <div class="modal fade" id="modalPakai{{ $inventory->id }}" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <form action="{{ route('inventories.usage.store', $inventory->id) }}" method="POST" enctype="multipart/form-data">
+                        @csrf
+                        <div class="modal-header bg-warning">
+                            <h5 class="modal-title fw-bold">Form Pemakaian — {{ $inventory->lokasi }}</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="mb-2">
+                                <label class="form-label fw-semibold">Atribut yang Diambil *</label>
+                                <select name="inventory_item_id" class="form-select" required>
+                                    @foreach ($inventory->items as $item)
+                                        <option value="{{ $item->id }}" {{ $item->jumlah == 0 ? 'disabled' : '' }}>
+                                            {{ $item->atribut }} (Stok: {{ $item->jumlah }})
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label fw-semibold">Jumlah Diambil *</label>
+                                <input type="number" name="jumlah_diambil" min="1" value="1" class="form-control" required>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label fw-semibold">Nama *</label>
+                                <input type="text" name="nama" class="form-control" value="{{ old('nama', auth()->user()->name ?? '') }}" required>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label fw-semibold">NIM (10 Digit Tel-U) *</label>
+                                <input type="text" name="nim" pattern="[0-9]{10}" maxlength="10" class="form-control" value="{{ old('nim', auth()->user()->nim ?? '') }}" placeholder="1301213088" required>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label fw-semibold">Alasan Pemakaian *</label>
+                                <textarea name="alasan" rows="2" class="form-control" placeholder="Contoh: Evakuasi banjir di sekitar gedung..." required></textarea>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label fw-semibold">Foto Atribut (Max 10MB) *</label>
+                                <input type="file" name="photo" accept="image/jpeg,image/png,image/jpeg,image/webp" class="form-control" required>
                             </div>
                         </div>
                     @endauth

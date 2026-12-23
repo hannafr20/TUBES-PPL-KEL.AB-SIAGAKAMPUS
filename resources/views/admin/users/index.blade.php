@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            Manajemen Role Pengguna
+            Manajemen Akun Pengguna
         </h2>
     </x-slot>
 
@@ -33,6 +33,7 @@
                             <th class="p-3">Email</th>
                             <th class="p-3">Role saat ini</th>
                             <th class="p-3">Ubah role</th>
+                            <th class="p-3">Akun</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -53,9 +54,24 @@
                                         <button class="px-3 py-1 bg-indigo-600 text-white rounded-md">Simpan</button>
                                     </form>
                                 </td>
+                                <td class="p-3">
+                                    <div class="flex items-center gap-3">
+                                        <a href="{{ route('admin.users.edit', $user) }}" class="text-indigo-600 hover:underline">Edit</a>
+                                        @if ($user->is(auth()->user()))
+                                            <span class="text-xs text-gray-400">Akun Anda</span>
+                                        @else
+                                            <form method="POST" action="{{ route('admin.users.destroy', $user) }}"
+                                                  onsubmit="return confirm('Hapus akun ini? Akun tidak dapat login lagi.')">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button class="text-red-600 hover:underline">Hapus</button>
+                                            </form>
+                                        @endif
+                                    </div>
+                                </td>
                             </tr>
                         @empty
-                            <tr><td colspan="4" class="p-4 text-center text-gray-500">Tidak ada pengguna.</td></tr>
+                            <tr><td colspan="5" class="p-4 text-center text-gray-500">Tidak ada pengguna.</td></tr>
                         @endforelse
                     </tbody>
                 </table>

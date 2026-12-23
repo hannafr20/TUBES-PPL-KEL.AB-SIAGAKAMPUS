@@ -24,6 +24,15 @@ class AuditLog extends Model
         'report.deleted'        => 'Penghapusan laporan banjir',
     ];
 
+    private const BROWSERS = [
+        'Edg/' => 'Edge', 'OPR/' => 'Opera', 'Firefox/' => 'Firefox', 'Chrome/' => 'Chrome', 'Safari/' => 'Safari',
+    ];
+
+    private const SYSTEMS = [
+        'Windows' => 'Windows', 'Android' => 'Android', 'iPhone' => 'iOS',
+        'iPad' => 'iOS', 'Macintosh' => 'macOS', 'Linux' => 'Linux',
+    ];
+
     /** Hanya created_at (tidak ada updated_at). */
     public const UPDATED_AT = null;
 
@@ -105,5 +114,46 @@ class AuditLog extends Model
     {
         return self::ACTION_LABELS[$this->action]
             ?? ucfirst(str_replace(['.', '_'], ' ', (string) $this->action));
+    }
+
+    /** IP untuk tampilan: sebagian disamarkan (203.0.*.*) demi privasi. Nilai asli tetap tersimpan. */
+    public function maskedIp(): string
+    {
+        $ip = (string) $this->ip_address;
+
+        if (filter_var($ip, FILTER_VALIDATE_IPV4)) {
+            [$a, $b] = explode('.', $ip);
+
+            return "{$a}.{$b}.*.*";
+        }
+
+        if (str_contains($ip, ':')) {
+            return implode(':', array_slice(explode(':', $ip), 0, 2)) . ':*';
+        }
+
+        return '—';
+    }
+
+    /** Ringkasan perangkat (mis. "Chrome di Windows"); user agent mentah tidak ditampilkan. */
+    public function deviceLabel(): string
+    {
+        $ua = (string) $this->user_agent;
+
+        if ($ua === '') {
+            return '—';
+        }
+
+        return self::detect($ua, self::BROWSERS, 'Peramban lain') . ' di ' . self::detect($ua, self::SYSTEMS, 'perangkat lain');
+    }
+
+    private static function detect(string $ua, array $map, string $fallback): string
+    {
+        foreach ($map as $needle => $label) {
+            if (str_contains($ua, $needle)) {
+                return $label;
+            }
+        }
+
+        return $fallback;
     }
 }

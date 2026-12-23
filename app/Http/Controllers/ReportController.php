@@ -32,10 +32,14 @@ class ReportController extends Controller
             'latitude' => ['nullable', 'numeric', 'between:-90,90'],
             'longitude' => ['nullable', 'numeric', 'between:-180,180'],
             'photo' => ['required', 'image', 'mimes:jpeg,png,jpg,webp', 'max:10240'],
+            'water_level' => ['required', 'in:' . implode(',', Report::waterLevelKeys())],
             'pengaduan' => ['required', 'string', 'min:10', 'max:5000'],
         ], [
             'nim.regex' => 'NIM harus terdiri dari tepat 10 digit angka.',
+            'photo.required' => 'Foto bukti wajib diunggah.',
             'photo.max' => 'Ukuran foto maksimal 10 MB.',
+            'water_level.required' => 'Pilih perkiraan tinggi air (patokan tubuh).',
+            'water_level.in' => 'Perkiraan tinggi air tidak valid.',
         ]);
 
         $photoPath = $request->file('photo')->store('reports', 'public');
@@ -52,7 +56,7 @@ class ReportController extends Controller
                 'longitude' => $validated['longitude'] ?? null,
                 'photo_path' => $photoPath,
                 'pengaduan' => $validated['pengaduan'],
-                'water_depth_cm' => 0,
+                'water_depth_cm' => Report::depthFromLevel($validated['water_level']),
                 'status' => Report::STATUS_PENDING,
             ]));
         } catch (Throwable $exception) {

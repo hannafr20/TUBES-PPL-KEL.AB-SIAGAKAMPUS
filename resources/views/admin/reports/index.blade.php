@@ -113,9 +113,9 @@
                                         <p class="text-xs text-slate-400">{{ $report->nim ?: '—' }}</p>
                                     </td>
                                     <td class="px-5 py-4">
-                                        <div class="w-28">
+                                        <div class="w-44">
                                             <div class="flex justify-between text-xs">
-                                                <span class="font-semibold text-slate-700">{{ $report->water_depth_cm ?? 0 }} cm</span>
+                                                <span class="font-semibold text-slate-700">{{ $report->depthLabel() }}</span>
                                                 <span class="{{ $water['text'] }}">{{ $water['label'] }}</span>
                                             </div>
                                             <div class="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-100">
@@ -168,7 +168,7 @@
                                 </span>
                             </div>
                             <p class="line-clamp-2 text-sm text-slate-500">{{ $report->pengaduan }}</p>
-                            <p class="text-xs text-slate-400">{{ $report->nama ?: '—' }} · {{ $report->water_depth_cm ?? 0 }} cm · {{ $report->created_at?->diffForHumans() }}</p>
+                            <p class="text-xs text-slate-400">{{ $report->nama ?: '—' }} · {{ $report->depthLabel() }} · {{ $report->created_at?->diffForHumans() }}</p>
                         </a>
                     @empty
                         <p class="p-8 text-center text-sm text-slate-500">Belum ada laporan yang cocok.</p>

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -10,6 +11,19 @@ use Illuminate\Database\Eloquent\Model;
  */
 class AuditLog extends Model
 {
+    /** Label aksi yang mudah dibaca, sesuai kejadian yang benar-benar terjadi. */
+    public const ACTION_LABELS = [
+        'auth.login'            => 'Login berhasil',
+        'auth.logout'           => 'Logout',
+        'auth.login_failed'     => 'Percobaan login gagal',
+        'user.registered'       => 'Registrasi akun baru',
+        'user.role_changed'     => 'Perubahan peran pengguna',
+        'user.updated'          => 'Perubahan data akun (nama/email)',
+        'user.deleted'          => 'Penghapusan akun',
+        'report.status_updated' => 'Perubahan status laporan banjir',
+        'report.deleted'        => 'Penghapusan laporan banjir',
+    ];
+
     /** Hanya created_at (tidak ada updated_at). */
     public const UPDATED_AT = null;
 
@@ -49,5 +63,47 @@ class AuditLog extends Model
             'report' => ['label' => 'Laporan',     'badge' => 'bg-amber-50 text-amber-700 ring-amber-200'],
             default  => ['label' => 'Sistem',      'badge' => 'bg-slate-100 text-slate-600 ring-slate-200'],
         };
+    }
+
+    /** Pencarian di aksi, keterangan, IP, serta nama/email pelaku. */
+    public function scopeSearch(Builder $query, string $term): Builder
+    {
+        if ($term === '') {
+            return $query;
+        }
+
+        $like = '%' . $term . '%';
+
+        return $query->where(function (Builder $q) use ($like) {
+            $q->where('action', 'like', $like)
+                ->orWhere('description', 'like', $like)
+                ->orWhere('ip_address', 'like', $like)
+                ->orWhereHas('user', fn (Builder $u) => $u->where('name', 'like', $like)->orWhere('email', 'like', $like));
+        });
+    }
+
+    /** Filter rentang tanggal kejadian (kosong berarti tidak dibatasi). */
+    public function scopeBetweenDates(Builder $query, string $from, string $to): Builder
+    {
+        return $query
+            ->when($from !== '', fn (Builder $q) => $q->whereDate('created_at', '>=', $from))
+            ->when($to !== '', fn (Builder $q) => $q->whereDate('created_at', '<=', $to));
+    }
+
+    /** Ringkasan untuk kartu statistik halaman audit. */
+    public static function summary(): array
+    {
+        return [
+            'total'  => static::count(),
+            'today'  => static::whereDate('created_at', today())->count(),
+            'actors' => static::whereNotNull('user_id')->distinct()->count('user_id'),
+            'ips'    => static::whereNotNull('ip_address')->distinct()->count('ip_address'),
+        ];
+    }
+
+    public function actionLabel(): string
+    {
+        return self::ACTION_LABELS[$this->action]
+            ?? ucfirst(str_replace(['.', '_'], ' ', (string) $this->action));
     }
 }
